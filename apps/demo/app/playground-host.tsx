@@ -2,19 +2,14 @@
 
 import { MorphSurface, Tabs, TabsList, TabsTab, TabsPanel } from "@anaphor/system";
 import { Code, SlidersHorizontal } from "@phosphor-icons/react";
-import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { usePathname } from "next/navigation";
+import { ControlsContext, type Playground } from "./playground-context";
+import { PagePlaygroundHost } from "./page-playground-host";
 import { ComponentCode, codeTitle } from "./component-code";
 
-type Playground = { sectionId: string; title: string };
-type ControlsHost = {
-  register: (playground: Playground) => () => void;
-  activeId: string | undefined;
-  target: HTMLDivElement | null;
-};
-const ControlsContext = createContext<ControlsHost | null>(null);
 
 const subscribeToMount = () => () => {};
 
@@ -25,6 +20,11 @@ function ToolsPortal({ children }: { children: ReactNode }) {
 }
 
 export function PlaygroundHost({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  return pathname === "/button" ? <PagePlaygroundHost>{children}</PagePlaygroundHost> : <LegacyPlaygroundHost>{children}</LegacyPlaygroundHost>;
+}
+
+function LegacyPlaygroundHost({ children }: { children: ReactNode }) {
   const [playgrounds, setPlaygrounds] = useState<Playground[]>([]);
   const [sectionId, setSectionId] = useState<string>();
   const [keyboard, setKeyboard] = useState(false);

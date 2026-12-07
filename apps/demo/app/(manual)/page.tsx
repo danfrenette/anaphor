@@ -2,7 +2,6 @@ import Link from "next/link";
 import { DiffDemo } from "../diff-demo";
 import { CollapsibleDemo } from "../collapsible-demo";
 import { SidebarInsetContent, Section, Text, Card, CardContent, CardHeader, CardTitle, Separator } from "@anaphor/system";
-import { ButtonDemo } from "../button-demo";
 import { TagButtonDemo } from "../tag-button-demo";
 import { BadgeDemo } from "../badge-demo";
 import { NodeEdgeDemo } from "../node-edge-demo";
@@ -222,7 +221,6 @@ export default function HomePage() {
             </Link>
           </Section>
 
-          <ButtonDemo />
           <CheckboxDemo />
           <UploadDemo />
           <InputDemo />

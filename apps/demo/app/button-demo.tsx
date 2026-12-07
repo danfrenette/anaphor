@@ -9,10 +9,10 @@ const variants = ["solid", "outline", "ghost", "soft"] as const;
 const tones = ["neutral", "accent", "danger"] as const;
 const sizes = ["xs", "sm", "md", "lg"] as const;
 
-export function ButtonDemo() {
+export function ButtonDemo({ standalone = false }: { standalone?: boolean }) {
   return (
     <Section id="button" className="border-t border-border py-12">
-      <Text as="h2" variant="title">Button</Text>
+      <Text as={standalone ? "h1" : "h2"} variant="title">Button</Text>
       <Text as="p" variant="description" className="mt-3">
         Triggers an immediate action. Use one primary action per surface.
       </Text>
