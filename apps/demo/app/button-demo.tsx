@@ -1,5 +1,6 @@
 import { Section, Text, Button, ButtonLabel } from "@anaphor/system";
 import { ArrowRight, Trash } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
 import { CatalogExample, catalogIconButtonClassName } from "./catalog-example";
 import { ButtonPlayground } from "./button-playground";
 import { ButtonLoadingExample } from "./button-loading-example";
@@ -83,7 +84,7 @@ export function ButtonDemo({ standalone = false }: { standalone?: boolean }) {
             <Button nativeButton={true} type="button" variant="solid" tone="danger" size="md" shape="square" iconOnly={false} loading={false}><Trash aria-hidden="true" /><ButtonLabel>Delete item</ButtonLabel></Button>
             <Button nativeButton={true} type="button" variant="solid" tone="accent" size="md" shape="round" iconOnly={true} loading={false} aria-label="Continue"><ArrowRight aria-hidden="true" /></Button>
             <Button nativeButton={true} type="button" variant="outline" tone="neutral" size="md" shape="round" iconOnly={false} loading={false}><ButtonLabel>Round</ButtonLabel></Button>
-            <Button nativeButton={false} render={<a href="#card" />} variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false}><ButtonLabel>Explore Card</ButtonLabel></Button>
+            <Button nativeButton={false} render={<Link href="/#card" />} variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false}><ButtonLabel>Explore Card</ButtonLabel></Button>
           </div>
         </CatalogExample>
 

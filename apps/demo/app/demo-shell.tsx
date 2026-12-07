@@ -149,8 +149,10 @@ export function DemoShell({ children }: { children: ReactNode }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   useShortcut("Mod+K", () => setSearchOpen(true), { allowInInputs: true });
   useEffect(() => {
-    scrollContainerRef.current?.scrollTo(0, 0);
-    if (pathname !== "/") return;
+    if (pathname !== "/") {
+      scrollContainerRef.current?.scrollTo(0, 0);
+      return;
+    }
     const redirect = () => { if (location.hash === "#button") location.replace("/button"); };
     redirect();
     window.addEventListener("hashchange", redirect);

@@ -12,18 +12,18 @@ test("the bar persists, controls follow sections, and settings survive view chan
   const tools = page.getByRole("group", { name: "Manual tools" });
   await expect(tools).toBeVisible();
   await expect(tools.getByRole("tab", { name: "Component controls unavailable" })).toBeDisabled();
-  await page.locator("#button").evaluate(element => element.scrollIntoView());
-  await tools.getByRole("tab", { name: "Open Button controls" }).click();
-  await selectControl(page, "Variant", "soft");
-  await selectControl(page, "Tone", "danger");
-  await tools.getByRole("tab", { name: "Code", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Button code" })).toBeVisible();
-  await tools.getByRole("tab", { name: "Open Button controls" }).click();
-  await expect(page.getByRole("button", { name: "Variant", exact: true })).toHaveText("soft");
-  await expect(page.getByRole("button", { name: "Tone", exact: true })).toHaveText("danger");
-  await page.getByRole("region", { name: "Button controls" }).focus();
   await page.locator("#card").evaluate(element => element.scrollIntoView());
-  await expect(page.getByRole("region", { name: "Card controls" })).toBeVisible();
+  await tools.getByRole("tab", { name: "Open Card controls" }).click();
+  await selectControl(page, "Variant", "showcase");
+  await page.getByRole("checkbox", { name: "Description", exact: true }).uncheck();
+  await tools.getByRole("tab", { name: "Code", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Card code" })).toBeVisible();
+  await tools.getByRole("tab", { name: "Open Card controls" }).click();
+  await expect(page.getByRole("button", { name: "Variant", exact: true })).toHaveText("showcase");
+  await expect(page.getByRole("checkbox", { name: "Description", exact: true })).not.toBeChecked();
+  await page.getByRole("region", { name: "Card controls" }).focus();
+  await page.locator("#input").evaluate(element => element.scrollIntoView());
+  await expect(page.getByRole("region", { name: "Input controls" })).toBeVisible();
   await page.locator("#purpose").evaluate(element => element.scrollIntoView());
   await expect(tools).toBeVisible();
   await expect(tools.getByRole("tab", { name: "Component controls unavailable" })).toBeDisabled();
@@ -32,12 +32,12 @@ test("the bar persists, controls follow sections, and settings survive view chan
 
 test("code fits narrow screens, scrolls long lines, and has accessible copy actions", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#button");
+  await page.goto("/#card");
   await page.getByRole("tab", { name: "Code", exact: true }).click();
   for (const width of [320, 375, 768]) {
     await page.setViewportSize({ width, height: 800 });
-    await page.locator("#button").evaluate(element => element.scrollIntoView());
-    await expect(page.getByRole("heading", { name: "Button code" })).toBeVisible();
+    await page.locator("#card").evaluate(element => element.scrollIntoView());
+    await expect(page.getByRole("heading", { name: "Card code" })).toBeVisible();
     const surface = page.locator('[data-slot="morph-surface"]');
     const gutter = width < 640 ? 24 : width < 768 ? 48 : 16;
     const box = (await surface.boundingBox())!;
@@ -55,8 +55,8 @@ test("code fits narrow screens, scrolls long lines, and has accessible copy acti
 });
 
 test("Escape restores bar focus and outside presses leave focus with their target", async ({ page }) => {
-  await page.goto("/#button");
-  const trigger = page.getByRole("tab", { name: "Open Button controls" });
+  await page.goto("/#card");
+  const trigger = page.getByRole("tab", { name: "Open Card controls" });
   await trigger.focus();
   await trigger.press("Enter");
   await expect(trigger).toBeFocused();
@@ -113,9 +113,9 @@ test("radial reveal starts at the toggle and releases after completion", async (
 
 test("one shell grows from the icon bar and keeps its bottom edge anchored", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#button");
+  await page.goto("/#card");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
-  await expect(page.getByRole("tab", { name: "Open Button controls" })).toBeEnabled();
+  await expect(page.getByRole("tab", { name: "Open Card controls" })).toBeEnabled();
   const surface = page.locator('[data-slot="morph-surface"]');
   const samples = await surface.evaluate(element => new Promise<{ height: number; bottom: number }[]>(resolve => {
     const frames: { height: number; bottom: number }[] = [];
@@ -161,9 +161,9 @@ test("theme switching works without View Transitions", async ({ page }) => {
 });
 
 test("surface tabs use roving keyboard focus and connect to their panels", async ({ page }) => {
-  await page.goto("/#button");
+  await page.goto("/#card");
   const tabs = page.getByRole("tablist", { name: "Component tools" });
-  const controls = tabs.getByRole("tab", { name: "Open Button controls" });
+  const controls = tabs.getByRole("tab", { name: "Open Card controls" });
   const code = tabs.getByRole("tab", { name: "Code", exact: true });
   await controls.focus();
   await controls.press("ArrowRight");
@@ -178,7 +178,7 @@ test("surface tabs use roving keyboard focus and connect to their panels", async
   await expect(page.locator('[data-slot="morph-surface"]')).toHaveCSS("transition-property", "none");
   await expect(tabs.locator('[data-slot="tabs-indicator"]')).toHaveCSS("transition-duration", "0s");
   await code.press("Tab");
-  await expect.poll(() => page.getByRole("region", { name: "Button code" }).evaluate(element => element.contains(document.activeElement))).toBe(true);
+  await expect.poll(() => page.getByRole("region", { name: "Card code" }).evaluate(element => element.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(code).toBeFocused();
   await expect(code).toHaveAttribute("aria-selected", "false");
@@ -279,9 +279,9 @@ test("theme snapshots stay clipped through the animation handoffs in both direct
 test("icon tabs fade on hover and move the shared selection highlight", async ({ page, isMobile }) => {
   test.skip(isMobile, "Hover feedback only applies to a fine pointer.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#button");
+  await page.goto("/#card");
   const tabs = page.getByRole("tablist", { name: "Component tools" });
-  const controls = tabs.getByRole("tab", { name: "Open Button controls" });
+  const controls = tabs.getByRole("tab", { name: "Open Card controls" });
   const code = tabs.getByRole("tab", { name: "Code", exact: true });
   await controls.hover();
   await expect(controls).toHaveCSS("transition-duration", "0.15s");
@@ -295,10 +295,12 @@ test("icon tabs fade on hover and move the shared selection highlight", async ({
   await expect(tabs.locator('[data-slot="tabs-indicator"]')).toHaveCSS("transition-duration", "0s");
 });
 
-test("Anaphor control menus select by keyboard and Escape closes one layer at a time", async ({ page }) => {
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
-  const variant = page.getByRole("button", { name: "Variant", exact: true });
+test("Anaphor control menus select by keyboard and Escape closes one layer at a time", async ({ page, isMobile }) => {
+  await page.goto("/button");
+  const trigger = page.getByRole("button", { name: "Open page tools" });
+  if (isMobile) await trigger.click();
+  const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
+  const variant = tools.getByRole("button", { name: "Variant", exact: true });
   await variant.focus();
   await variant.press("ArrowDown");
   await expect(page.getByRole("menuitemradio", { name: "solid", exact: true })).toHaveAttribute("aria-checked", "true");
@@ -308,13 +310,19 @@ test("Anaphor control menus select by keyboard and Escape closes one layer at a 
   await page.keyboard.press("Enter");
   await expect(variant).toHaveText("ghost");
   await expect(variant).toBeFocused();
-  await expect(page.getByRole("region", { name: "Button controls" })).toBeVisible();
+  await expect(tools).toBeVisible();
   await variant.press("ArrowDown");
   await expect(page.getByRole("menu", { name: "Variant", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu", { name: "Variant", exact: true })).toHaveCount(0);
   await expect(variant).toBeFocused();
-  await expect(page.getByRole("region", { name: "Button controls" })).toBeVisible();
+  await expect(tools).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("tab", { name: "Open Button controls" })).toHaveAttribute("aria-expanded", "false");
+  if (isMobile) {
+    await expect(tools).toBeHidden();
+    await expect(trigger).toBeFocused();
+  } else {
+    await expect(tools).toBeVisible();
+    await expect(variant).toBeFocused();
+  }
 });

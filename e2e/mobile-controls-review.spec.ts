@@ -41,16 +41,22 @@ for (const viewport of [{ width: 320, height: 720 }, { width: 640, height: 720 }
   });
 }
 
-test("narrow code keeps horizontal scrolling inside the drawer", async ({ page }) => {
+test("narrow Button code keeps horizontal scrolling inside the drawer", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#button");
-  const code = page.getByRole("tab", { name: "Code", exact: true });
+  await page.goto("/button");
+  const trigger = page.getByRole("button", { name: "Open page tools" });
+  await trigger.focus();
+  await trigger.press("Enter");
+  const tools = page.getByRole("dialog", { name: "Button tools" });
+  const code = tools.getByRole("tab", { name: "Code", exact: true });
   await code.focus();
   await code.press("Enter");
-  const surface = page.locator('[data-slot="morph-surface"]');
-  await expect.poll(async () => (await surface.boundingBox())!.height).toBeLessThanOrEqual(321);
-  const install = page.getByLabel("Install", { exact: true });
+  await expect(tools).toBeInViewport();
+  const box = (await tools.boundingBox())!;
+  expect(box.width).toBeLessThanOrEqual(320);
+  expect(box.x + box.width).toBeCloseTo(320, 1);
+  const install = tools.getByLabel("Install", { exact: true });
   await install.scrollIntoViewIfNeeded();
   const scroll = await install.evaluate(element => {
     element.scrollLeft = element.scrollWidth;
@@ -59,11 +65,12 @@ test("narrow code keeps horizontal scrolling inside the drawer", async ({ page }
   expect(scroll.scrollWidth).toBeGreaterThan(scroll.width);
   expect(scroll.left).toBeGreaterThan(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await expect(page.getByRole("button", { name: "Close controls" })).toBeInViewport();
+  await expect(tools.getByRole("button", { name: "Close page tools" })).toBeInViewport();
   await expect(code).toBeInViewport();
   await install.focus();
   await install.press("Escape");
-  await expect(code).toBeFocused();
+  await expect(tools).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test("desktop controls retain their width and screen inset", async ({ page }) => {

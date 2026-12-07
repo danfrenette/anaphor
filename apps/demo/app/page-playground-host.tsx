@@ -54,7 +54,12 @@ export function ManualPageTools() {
     <AdaptiveSurfaceBackdrop className="fixed inset-0 z-[var(--anaphor-z-backdrop)] bg-black/35" />
     <AdaptiveSurfacePopup aria-label={`${title} tools`} initialFocus={close} finalFocus={trigger}
       render={<aside />}
-      className="col-start-3 row-start-2 flex min-h-0 w-80 flex-col bg-muted text-foreground max-lg:fixed max-lg:inset-y-0 max-lg:end-0 max-lg:z-[var(--anaphor-z-overlay)] max-lg:w-[min(24rem,calc(100vw-2rem))] lg:relative">
+      className={[
+        "col-start-3 row-start-2 flex min-h-0 w-80 flex-col",
+        "bg-muted text-foreground",
+        "max-lg:fixed max-lg:inset-y-0 max-lg:end-0 max-lg:z-[var(--anaphor-z-overlay)]",
+        "max-lg:w-[min(24rem,calc(100vw-2rem))] lg:relative",
+      ].join(" ")}>
       <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 px-4">
         <Text as="h2" variant="ui">{title} tools</Text>
         <AdaptiveSurfaceClose ref={close} aria-label="Close page tools" className="grid size-11 place-items-center rounded-md hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"><X aria-hidden="true" className="size-4" /></AdaptiveSurfaceClose>
