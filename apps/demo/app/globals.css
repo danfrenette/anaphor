@@ -32,13 +32,18 @@
 
 /* The context rail shares the navigation rail's resolved timing and easing. */
 @media (min-width: 64rem) {
-  [data-app-shell] {
-    grid-template-columns: auto minmax(0, 1fr) 0px;
+  [data-app-shell]:has([data-page-tools-desktop]) {
+    --manual-tools-width: 0px;
+    grid-template-columns: auto minmax(0, 1fr) var(--manual-tools-width);
     transition: grid-template-columns var(--manual-tools-duration, 0ms) var(--manual-tools-ease, var(--anaphor-ease-out));
   }
 
   [data-app-shell]:has([data-page-tools-desktop][data-page-tools-open]) {
-    grid-template-columns: auto minmax(0, 1fr) 20rem;
+    --manual-tools-width: 20rem;
+  }
+
+  [data-app-shell][data-slot="workspace-shell"]:has([data-page-tools-desktop]):has(> [data-slot="sidebar-provider"][data-desktop-open="false"][data-side="left"]) {
+    grid-template-columns: 0px minmax(0, 1fr) var(--manual-tools-width);
   }
 
   [data-page-tools-desktop] {
@@ -48,6 +53,7 @@
 
   [data-page-tools-desktop][data-page-tools-open] {
     visibility: visible;
+    transition-duration: 0s;
   }
 }
 

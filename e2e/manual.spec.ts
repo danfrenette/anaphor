@@ -150,7 +150,7 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("loading preserves action colors while explicit disabled stays neutral", async ({ page, isMobile }) => {
+test("loading preserves action colors while explicit disabled stays neutral", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/button");
   await openPageTools(page);
@@ -203,9 +203,10 @@ test("loading preserves action colors while explicit disabled stays neutral", as
   }
 });
 
-test("default and destructive buttons retain their approved visual appearance", async ({ page }) => {
+test("default and destructive buttons retain their approved visual appearance", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await page.goto("/button");
+  if (!isMobile) await openPageTools(page);
   const defaultButton = page.getByRole("group", { name: "Default button example" }).getByRole("button");
   const destructiveButton = page.getByRole("button", { name: "Delete item", exact: true });
   for (const theme of ["light", "dark"] as const) {
@@ -284,7 +285,7 @@ test("page tools preserve edits across views and return keyboard focus", async (
   expect(accessibility.violations).toEqual([]);
 });
 
-test("loading smoothly adds and removes spinner space without clipping", async ({ page, isMobile }) => {
+test("loading smoothly adds and removes spinner space without clipping", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/button");
   await openPageTools(page);

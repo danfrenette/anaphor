@@ -13,9 +13,8 @@ export async function openPageTools(page: Page) {
 }
 
 export async function closePageTools(page: Page) {
-  const drawer = page.getByRole("dialog").filter({ has: page.getByRole("tablist", { name: "Component tools" }) });
-  if (await drawer.isVisible()) {
-    await drawer.getByRole("button", { name: "Close page tools", exact: true }).click();
-    await drawer.waitFor({ state: "hidden" });
-  }
+  const tools = page.getByRole("complementary").or(page.getByRole("dialog")).filter({ has: page.getByRole("tablist", { name: "Component tools" }) });
+  if (await tools.isVisible()) await tools.getByRole("button", { name: "Close page tools", exact: true }).click();
+  await page.locator("[data-app-shell]").evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))));
+  await tools.waitFor({ state: "hidden" });
 }

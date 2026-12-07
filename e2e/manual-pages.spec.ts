@@ -193,7 +193,7 @@ test("page tools mirror sidebar motion and keep keyboard and reduced motion imme
     duration: getComputedStyle(element).transitionDuration,
     expected: getComputedStyle(element.querySelector('[data-slot="sidebar-provider"]')!).getPropertyValue("--anaphor-sidebar-duration").trim(),
   }));
-  expect(parseFloat(timing.duration) * 1000).toBe(parseFloat(timing.expected));
+  expect(parseFloat(timing.duration) * 1000).toBe(parseFloat(timing.expected) * (timing.expected.endsWith("ms") ? 1 : 1000));
   await expect(panel).toBeVisible();
   await panel.getByRole("button", { name: "Close page tools" }).click();
   await expect(panel).toHaveAttribute("inert", "");
@@ -215,23 +215,95 @@ test("page tools mirror sidebar motion and keep keyboard and reduced motion imme
 test("pointer rail motion reverses from its current geometry", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    new MutationObserver(records => {
+      if (!records.some(record => record.attributeName === "data-page-tools-open")) return;
+      const shell = document.querySelector("[data-app-shell]");
+      if (!shell) return;
+      const panel = shell.querySelector("[data-page-tools-desktop]");
+      for (const animation of [...shell.getAnimations(), ...(panel?.getAnimations() ?? [])]) {
+        if (!(animation instanceof CSSTransition) || !["grid-template-columns", "visibility"].includes(animation.transitionProperty)) continue;
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-page-tools-open"] });
+  });
   await page.goto("/button");
   const shell = page.locator("[data-app-shell]");
+  const panel = page.locator("[data-page-tools-desktop]");
   const header = page.locator('[data-slot="workspace-card-header"]');
-  await header.getByRole("button", { name: "Open page tools" }).click();
-  const sampled = await shell.evaluate(element => {
+  const sample = (progress: number) => shell.evaluate((element, fraction) => {
     const transition = element.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === "grid-template-columns");
     if (!transition) throw new Error("Expected a running tools-track transition");
     transition.pause();
-    transition.currentTime = Number(transition.effect!.getTiming().duration) / 2;
-    return { track: parseFloat(getComputedStyle(element).gridTemplateColumns.split(" ").at(-1)!), card: element.querySelector('[data-slot="workspace-card"]')!.getBoundingClientRect().width };
-  });
-  expect(sampled.track).toBeGreaterThan(0);
-  expect(sampled.track).toBeLessThan(320);
+    transition.currentTime = Number(transition.effect!.getTiming().duration) * fraction;
+    const panel = element.querySelector("[data-page-tools-desktop]")!;
+    for (const animation of panel.getAnimations()) {
+      if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "visibility") continue;
+      animation.pause();
+      animation.currentTime = Number(animation.effect!.getTiming().duration) * fraction;
+      if (fraction === 1) animation.finish();
+    }
+    const geometry = {
+      track: parseFloat(getComputedStyle(element).gridTemplateColumns.split(" ").at(-1)!),
+      card: element.querySelector('[data-slot="workspace-card"]')!.getBoundingClientRect().width,
+      visibility: getComputedStyle(panel).visibility,
+    };
+    if (fraction === 1) transition.finish();
+    return geometry;
+  }, progress);
+  await header.getByRole("button", { name: "Open page tools" }).click();
+  const opening = await sample(0.5);
+  expect(opening.track).toBeGreaterThan(0);
+  expect(opening.track).toBeLessThan(320);
+  expect(opening.visibility).toBe("visible");
+
   await header.getByRole("button", { name: "Close page tools" }).click({ force: true });
-  await shell.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))));
-  await expect(page.locator("[data-page-tools-desktop]")).toBeHidden();
-  const closed = await page.locator('[data-slot="workspace-card"]').boundingBox();
-  expect(closed!.width).toBeGreaterThan(sampled.card);
+  const retargeted = await sample(0);
+  expect(retargeted.track).toBeCloseTo(opening.track, 0);
+  expect(retargeted.card).toBeCloseTo(opening.card, 0);
+  const closing = await sample(0.5);
+  expect(closing.track).toBeGreaterThan(0);
+  expect(closing.track).toBeLessThan(opening.track);
+  expect(closing.card).toBeGreaterThan(opening.card);
+  expect(closing.visibility).toBe("visible");
+  await expect(panel).toHaveAttribute("inert", "");
+
+  await header.getByRole("button", { name: "Open page tools" }).click({ force: true });
+  const reopened = await sample(0);
+  expect(reopened.track).toBeCloseTo(closing.track, 0);
+  expect(reopened.card).toBeCloseTo(closing.card, 0);
+  const reopening = await sample(0.5);
+  expect(reopening.track).toBeGreaterThan(closing.track);
+  expect(reopening.track).toBeLessThan(320);
+  expect(reopening.card).toBeLessThan(closing.card);
+  expect((await sample(1)).track).toBeCloseTo(320, 0);
+  await expect(panel).toBeVisible();
+  await header.getByRole("button", { name: "Close page tools" }).press("Enter");
+  await expect(panel).toBeHidden();
   await page.screenshot({ path: test.info().outputPath("sidebar-tools-closed.png") });
+});
+
+test("closed navigation releases its track independently of page tools", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/button");
+  const shell = page.locator("[data-app-shell]");
+  const panel = page.locator("[data-page-tools-desktop]");
+  const header = page.locator('[data-slot="workspace-card-header"]');
+  const tracks = () => shell.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").map(parseFloat));
+  await page.getByRole("button", { name: "Collapse sidebar", exact: true }).press("Enter");
+  expect((await tracks())[0]).toBe(0);
+  expect((await tracks())[2]).toBe(0);
+  const closedCard = await page.locator('[data-slot="workspace-card"]').boundingBox();
+  await header.getByRole("button", { name: "Open page tools" }).press("Enter");
+  await expect(panel).toBeVisible();
+  const openedTracks = await tracks();
+  expect(openedTracks[0]).toBe(0);
+  expect(openedTracks[2]).toBe(320);
+  const openCard = await page.locator('[data-slot="workspace-card"]').boundingBox();
+  expect(closedCard!.width - openCard!.width).toBeCloseTo(320, 0);
+  await header.getByRole("button", { name: "Close page tools" }).press("Enter");
+  await expect(panel).toBeHidden();
+  expect((await tracks())[0]).toBe(0);
+  expect((await tracks())[2]).toBe(0);
 });
