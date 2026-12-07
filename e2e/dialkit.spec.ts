@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("morph surface sliders support keyboard and numeric editing and reset", async ({ page }) => {
+test("Button tools sliders support keyboard and numeric editing and reset", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
-  const radius = page.getByRole("slider", { name: "Radius", exact: true });
+  await page.goto("/button");
+  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
+  const radius = tools.getByRole("slider", { name: "Radius", exact: true });
   await radius.focus();
   await radius.press("ArrowRight");
   await expect(radius).toHaveAttribute("aria-valuenow", "12");
@@ -16,14 +17,15 @@ test("morph surface sliders support keyboard and numeric editing and reset", asy
   await expect(radius).toHaveAttribute("aria-valuenow", "18");
   await page.getByRole("button", { name: "Reset controls" }).click();
   await expect(radius).toHaveAttribute("aria-valuenow", "10");
-  expect((await new AxeBuilder({ page }).include('[data-slot="morph-surface"]').analyze()).violations).toEqual([]);
+  expect((await new AxeBuilder({ page }).include('[aria-label="Button tools"]').analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("clicking a slider supports immediate keyboard adjustment and numeric editing", async ({ page }) => {
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
-  const radius = page.getByRole("slider", { name: "Radius", exact: true });
+test("clicking a slider supports immediate keyboard adjustment and numeric editing", async ({ page, isMobile }) => {
+  await page.goto("/button");
+  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
+  const radius = tools.getByRole("slider", { name: "Radius", exact: true });
   const rect = (await radius.boundingBox())!;
   await radius.click({ position: { x: rect.width / 2, y: rect.height / 2 } });
   await expect(radius).toBeFocused();
@@ -34,11 +36,12 @@ test("clicking a slider supports immediate keyboard adjustment and numeric editi
   await expect(page.getByRole("textbox", { name: "Radius value" })).toBeFocused();
 });
 
-test("the visible fill follows rounded values and resets during a click spring", async ({ page }) => {
+test("the visible fill follows rounded values and resets during a click spring", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
-  const radius = page.getByRole("slider", { name: "Radius", exact: true });
+  await page.goto("/button");
+  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
+  const radius = tools.getByRole("slider", { name: "Radius", exact: true });
   const rect = (await radius.boundingBox())!;
   // Measure the rendered fill, since the ARIA value alone cannot catch a stale visual.
   const fillError = (expected: number) => radius.evaluate(async (element, expected) => {
