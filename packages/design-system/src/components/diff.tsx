@@ -135,7 +135,7 @@ function readSource(source: DiffSource, notes: readonly DiffNote[] | undefined):
 // that boundary; source code and consumer content are never interpolated into CSS.
 const diffCSS = `
 :host {
-  --diffs-font-family: var(--font-mono);
+  --diffs-font-family: var(--font-code);
   --diffs-font-size: 13px;
   --diffs-line-height: 22px;
   --diffs-light-bg: var(--anaphor-background);

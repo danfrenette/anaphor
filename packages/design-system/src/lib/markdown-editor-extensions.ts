@@ -462,11 +462,11 @@ const MarkdownOrderedList = OrderedList.extend({
 const OPAQUE_BLOCK_CLASS = cn(
   "my-4 whitespace-pre-wrap break-words",
   "rounded-control border border-border bg-muted px-2.5 py-1.5",
-  "font-mono text-small text-muted-foreground",
+  "font-code text-small text-muted-foreground",
 );
 
 const OPAQUE_INLINE_CLASS = cn(
-  "font-mono text-muted-foreground",
+  "font-code text-muted-foreground",
   "text-[length:var(--text-prose-code)]",
 );
 

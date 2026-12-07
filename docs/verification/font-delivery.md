@@ -15,10 +15,10 @@ It refreshes the installed components with `--overwrite`, removes any reinserted
 default import from the app entry, and builds again.
 
 **Assertions:** Default CSS contains embedded font data. App-owned CSS contains
-none and declares exactly four faces. Notices remain unchanged after refresh.
+none and declares exactly five faces. Notices remain unchanged after refresh.
 A fresh Chromium context loads each variant: the default makes no external font
-requests; the app-owned variant requests each of its four WOFF2 files once.
-Inter normal/italic, Bell Gothic, and Magda all load with matching descriptors
+requests; the app-owned variant requests each of its five WOFF2 files once.
+Inter normal/italic, Bell Gothic, Magda, and OpenMono all load with matching descriptors
 and final specimen geometry. Button interaction, responsive layout tokens, and
 Light/Carbon theme tokens remain functional in both variants.
 

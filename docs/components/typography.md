@@ -33,7 +33,9 @@ import { Text, Prose } from "@anaphor/system";
 | ui | span | Inter | 14px |
 | label | span | Inter / medium, uppercase | 12px |
 | caption | p | Inter, muted | 12px |
-| code | code | Magda Clean Mono / 400 | 14px |
+| code (data values) | code | Magda Clean Mono / 400 | 14px |
+
+Literal source uses the separate `font-code` utility (OpenMono Regular 400). Keep `font-mono` and Text’s existing `code` variant for data values. Prose code and Diff source use OpenMono; explicitly mark data-only inline identifiers with `font-mono`. The Typography reference demonstrates both roles.
 
 Text forwards native attributes and refs; className overrides remain available.
 CardTitle composes Text. Native headings also inherit the heading font through

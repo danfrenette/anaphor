@@ -16,7 +16,7 @@ export function CatalogExample({ title, description, code, children, framed = tr
           <CardCopyButton value={code} aria-label={`Copy ${title.toLowerCase()} code`} className={catalogIconButtonClassName} />
         </div>
         <CollapsibleContent>
-          <pre tabIndex={0} aria-label={`${title} code`} className="max-h-80 overflow-auto border-t border-border p-4 font-mono text-small focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"><code>{code}</code></pre>
+          <pre tabIndex={0} aria-label={`${title} code`} className="max-h-80 overflow-auto border-t border-border p-4 font-code text-small focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"><code>{code}</code></pre>
         </CollapsibleContent>
       </Collapsible>
     </div>

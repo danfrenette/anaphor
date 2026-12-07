@@ -65,11 +65,11 @@ export function TypographySpecimen() {
         <Prose as="article" aria-label="Reading sample" style={previewStyle} className={wrapping === "Pretty" ? "[&_p]:text-pretty" : undefined}>
           <Text as="h2" variant="section">A useful record of the work</Text>
           <p>A technical note should make its next step easy to find. Start with the decision, explain the constraint, and leave enough room for the reader to follow the example. <strong>Emphasis marks the important part.</strong> An aside can remain <em>quiet and readable.</em></p>
-          <p>Use <code>deployment_id</code> when referring to a literal value. Follow the <a href="#type-reference" style={{ textDecorationStyle: decoration === "Double" ? "double" : "solid" }}>type reference</a> for the roles behind this page.</p>
+          <p>Use <code className="font-mono">deployment_id</code> when referring to a literal value. Follow the <a href="#type-reference" style={{ textDecorationStyle: decoration === "Double" ? "double" : "solid" }}>type reference</a> for the roles behind this page.</p>
           <h3>Keep the details intact</h3>
           <ul><li>Let prose wrap; preserve the spacing of code.<ul><li>Scroll long code lines without widening the document.</li></ul></li><li>Keep links underlined without requiring hover.</li><li>Expose the full value when a compact label is truncated.</li></ul>
           <blockquote><p>The same words should remain usable at a different size.</p></blockquote>
-          <p>Long tokens can wrap without widening the page: <code>{longIdentifier}</code>.</p>
+          <p>Long tokens can wrap without widening the page: <code className="font-mono">{longIdentifier}</code>.</p>
           <pre tabIndex={0} aria-label="Deployment code example"><code>{`const deployment = {\n  id: "${longIdentifier}",\n  region: "us-east-1",\n};`}</code></pre>
         </Prose>
 

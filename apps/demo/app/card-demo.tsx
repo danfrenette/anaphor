@@ -44,7 +44,7 @@ export function CardDemo() {
             <CardDescription>Start the Anaphor demo from the repository root after installing dependencies.</CardDescription>
             <CardAction><CardCopyButton value="pnpm dev" aria-label="Copy development command" /></CardAction>
           </CardHeader>
-          <CardContent><pre className="overflow-x-auto font-mono text-ui"><code>pnpm dev</code></pre></CardContent>
+          <CardContent><pre className="overflow-x-auto font-code text-ui"><code>pnpm dev</code></pre></CardContent>
         </Card>
         <Card variant="default" role="group" aria-labelledby="card-article-title">
           <CardHeader>

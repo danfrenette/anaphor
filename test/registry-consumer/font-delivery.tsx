@@ -14,6 +14,7 @@ function Consumer() {
         <Text as="p" variant="body"><span data-font-sample>Inter variable, normal weight.</span></Text>
         <Text as="p" variant="body"><em data-font-sample>True italic keeps its own face.</em></Text>
         <Text as="p" variant="code"><span data-font-sample>Magda Clean Mono 0123456789</span></Text>
+        <pre className="font-code"><code data-font-sample>{'const source = "OpenMono";'}</code></pre>
         <Button iconOnly={false} loading={false} nativeButton={true} type="button" shape="square" size="md" tone="accent" variant="solid" onClick={() => setCount(count + 1)}><ButtonLabel>Count {count}</ButtonLabel></Button>
       </CardContent></Card>
     </div>
