@@ -5,11 +5,14 @@ export function pageTools(page: Page, title: string) {
 }
 
 export async function openPageTools(page: Page) {
-  const trigger = page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: /^(Open|Close) page tools$/ });
   await page.locator("[data-app-shell]").waitFor({ state: "visible" });
-  if (await trigger.getAttribute("aria-expanded") === "false") await trigger.click();
+  const tabs = page.getByRole("tablist", { name: "Component tools" });
+  if (!await tabs.isVisible()) {
+    const trigger = page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: /^(Open|Close) page tools$/ });
+    if (await trigger.getAttribute("aria-expanded") === "false") await trigger.click();
+  }
   await page.locator("[data-app-shell]").evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))));
-  await page.getByRole("tablist", { name: "Component tools" }).getByRole("tab", { name: "Controls", exact: true }).click();
+  await tabs.getByRole("tab", { name: "Controls", exact: true }).click();
 }
 
 export async function closePageTools(page: Page) {
