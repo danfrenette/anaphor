@@ -58,7 +58,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-app-shell], [data-page-tools-desktop] {
+  [data-app-shell]:has([data-page-tools-desktop]), [data-page-tools-desktop] {
     transition: none;
   }
 }
