@@ -63,19 +63,21 @@ test("magnetic mode holds detents until the release threshold", async ({ page })
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`magnetic mode preserves the standard DialKit appearance in ${theme} theme`, async ({ page }) => {
+  test(`magnetic mode preserves the standard DialKit appearance in ${theme} theme`, async ({ page, isMobile }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await page.goto("/slider");
     await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
     await page.evaluate(() => document.fonts.ready);
     const amount = page.getByRole("slider", { name: "Amount", exact: true });
     await expect(amount).toHaveAttribute("aria-valuenow", "50");
+    // Keep both captures at the same geometry; mobile tools cover the slider.
+    if (!isMobile) await openPageTools(page);
     await page.mouse.move(0, 0);
     const magnetic = await amount.screenshot({ animations: "disabled" });
 
     await openPageTools(page);
     await selectControl(page, "Snapping", "standard");
-    await closePageTools(page);
+    if (isMobile) await closePageTools(page);
     await page.mouse.move(0, 0);
     await expect(amount).toHaveAttribute("aria-valuenow", "50");
     const standard = await amount.screenshot({ animations: "disabled" });
