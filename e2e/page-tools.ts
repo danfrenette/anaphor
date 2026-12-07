@@ -5,10 +5,9 @@ export function pageTools(page: Page, title: string) {
 }
 
 export async function openPageTools(page: Page) {
-  const trigger = page.getByRole("button", { name: "Open page tools", exact: true });
+  const trigger = page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: /^(Open|Close) page tools$/ });
   await page.locator("[data-app-shell]").waitFor({ state: "visible" });
-  const drawer = page.getByRole("dialog").filter({ has: page.getByRole("tablist", { name: "Component tools" }) });
-  if (await page.evaluate(() => matchMedia("(max-width: 63.999rem)").matches) && !await drawer.isVisible()) await trigger.click();
+  if (await trigger.getAttribute("aria-expanded") === "false") await trigger.click();
   await page.getByRole("tablist", { name: "Component tools" }).getByRole("tab", { name: "Controls", exact: true }).click();
 }
 

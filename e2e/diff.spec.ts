@@ -10,7 +10,9 @@ test("diff reading controls, excerpts, file states and theme remain usable", asy
   await section.scrollIntoViewIfNeeded();
   const full = section.getByRole("region", { name: "Diff playground", exact: true }).first();
   await expect(full.locator("diffs-container").getByText("if (index < 0) return undefined;", { exact: false })).toBeVisible();
+  await expect(full.locator("[data-line]").first()).toHaveCSS("font-family", /OpenMono/);
   const header = full.locator("header");
+  await expect(header.getByText("src/articles/reading-position.ts", { exact: true })).toHaveCSS("font-family", /OpenMono/);
   await expect(header.getByRole("button", { name: "Switch to split view", exact: true })).toBeVisible();
   await expect(header.getByRole("button", { name: "Copy new file" })).toBeVisible();
   await expect(section.locator("[data-line][data-selected-line]")).toHaveCount(0);

@@ -121,7 +121,8 @@ test("route navigation retains history, no-controls context, and overview anchor
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
   await page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Color", exact: true }).click();
   if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
-  await expect(page.getByText("No controls in this panel.")).toBeVisible();
+  await expect(pageTools(page, "Color").getByRole("tab", { name: "Controls", exact: true })).toBeDisabled();
+  await expect(pageTools(page, "Color").getByRole("tab", { name: "Code", exact: true })).toHaveAttribute("aria-selected", "true");
   if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
   await page.getByRole("button", { name: "Search manual", exact: true }).last().click();
   await page.getByRole("combobox").fill("Input");
@@ -140,4 +141,36 @@ test("route navigation retains history, no-controls context, and overview anchor
   await page.goto("/#principles");
   await expect(page).toHaveURL(/\/#principles$/);
   await expect(page.getByRole("navigation", { name: "Manual location" })).toContainText("Overview");
+});
+
+
+test("page tools close and reopen without losing settings or reserving desktop space", async ({ page, isMobile }) => {
+  await page.goto("/button");
+  await openPageTools(page);
+  const tools = pageTools(page, "Button");
+  await tools.getByRole("button", { name: "Tone", exact: true }).click();
+  await page.getByRole("menuitemradio", { name: "danger", exact: true }).click();
+  const before = await page.locator('[data-slot="workspace-card"]').boundingBox();
+  await tools.getByRole("button", { name: "Close page tools", exact: true }).click();
+  await expect(tools).toBeHidden();
+  const trigger = page.getByRole("button", { name: "Open page tools", exact: true });
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  if (!isMobile) {
+    const after = await page.locator('[data-slot="workspace-card"]').boundingBox();
+    expect(after!.width).toBeGreaterThan(before!.width + 250);
+  }
+  await trigger.click();
+  await expect(tools.getByRole("button", { name: "Tone", exact: true })).toHaveText("danger");
+  await tools.getByRole("tab", { name: "Code", exact: true }).click();
+  for (const name of ["Usage", "Install"]) {
+    await expect(tools.getByLabel(name, { exact: true }).locator("code")).toHaveCSS("font-family", /OpenMono/);
+  }
+  if (!isMobile) {
+    await page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: "Close page tools" }).click();
+    await expect(tools).toBeHidden();
+    await page.getByRole("button", { name: "Open page tools", exact: true }).click();
+    await expect(tools.getByRole("tab", { name: "Code", exact: true })).toHaveAttribute("aria-selected", "true");
+  }
+  await page.screenshot({ path: test.info().outputPath("page-tools-toggle.png") });
 });

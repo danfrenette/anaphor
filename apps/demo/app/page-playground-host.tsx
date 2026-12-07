@@ -7,7 +7,7 @@ import {
 } from "@anaphor/system";
 import { SlidersHorizontal, X } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ComponentCode } from "./component-code";
 import { ControlsContext, type Playground } from "./playground-context";
@@ -38,12 +38,24 @@ export function ManualPageToolsTrigger() {
   const tools = useContext(PageToolsContext);
   if (!tools) return null;
   const { setTriggerTarget } = tools;
-  return <div ref={element => setTriggerTarget(element)} className="ms-auto lg:hidden" />;
+  return <div ref={element => setTriggerTarget(element)} className="ms-auto" />;
 }
 
 function PageToolsPopup(props: ComponentProps<typeof AdaptiveSurfacePopup>) {
-  const { mobile } = useAdaptiveSurface();
-  return <AdaptiveSurfacePopup {...props} render={<div role={mobile ? "dialog" : "complementary"} />} />;
+  const { mobile, desktopOpen } = useAdaptiveSurface();
+  return <AdaptiveSurfacePopup {...props} style={!mobile && !desktopOpen ? { display: "none" } : undefined} render={<div role={mobile ? "dialog" : "complementary"} />} />;
+}
+
+function PageToolsToggle(props: ComponentProps<typeof AdaptiveSurfaceTrigger>) {
+  const { mobile, mobileOpen, desktopOpen, setDesktopOpen } = useAdaptiveSurface();
+  const open = mobile ? mobileOpen : desktopOpen;
+  return <AdaptiveSurfaceTrigger {...props} aria-label={open ? "Close page tools" : "Open page tools"} aria-expanded={open}
+    onClick={() => { if (!mobile) setDesktopOpen(!desktopOpen); }} />;
+}
+
+function PageToolsClose({ onDesktopClose, ...props }: ComponentProps<"button"> & { onDesktopClose: () => void }) {
+  const { mobile, setDesktopOpen } = useAdaptiveSurface();
+  return mobile ? <AdaptiveSurfaceClose {...props} /> : <button {...props} onClick={() => { setDesktopOpen(false); onDesktopClose(); }} />;
 }
 
 export function ManualPageTools() {
@@ -51,13 +63,16 @@ export function ManualPageTools() {
   const close = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(true);
+  const [view, setView] = useState("controls");
+  const panelId = useId();
   if (!tools) return null;
   const { title, sectionId, available, target, triggerTarget } = tools;
-  return <AdaptiveSurfaceProvider mobileQuery="(max-width: 63.999rem)" desktopOpen={true} onDesktopOpenChange={() => {}} mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}>
-    {triggerTarget && createPortal(<AdaptiveSurfaceTrigger ref={trigger} aria-label="Open page tools" className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><SlidersHorizontal aria-hidden="true" className="size-4" /></AdaptiveSurfaceTrigger>, triggerTarget)}
+  return <AdaptiveSurfaceProvider mobileQuery="(max-width: 63.999rem)" desktopOpen={desktopOpen} onDesktopOpenChange={setDesktopOpen} mobileOpen={mobileOpen} onMobileOpenChange={setMobileOpen}>
+    {triggerTarget && createPortal(<PageToolsToggle ref={trigger} aria-controls={panelId} className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><SlidersHorizontal aria-hidden="true" className="size-4" /></PageToolsToggle>, triggerTarget)}
     <AdaptiveSurfacePortal>
     <AdaptiveSurfaceBackdrop className="fixed inset-0 z-[var(--anaphor-z-backdrop)] bg-black/35" />
-    <PageToolsPopup aria-label={`${title} tools`} initialFocus={close} finalFocus={trigger}
+    <PageToolsPopup id={panelId} aria-label={`${title} tools`} initialFocus={close} finalFocus={trigger}
       className={[
         "col-start-3 row-start-2 flex min-h-0 w-80 flex-col",
         "bg-muted text-foreground",
@@ -66,11 +81,11 @@ export function ManualPageTools() {
       ].join(" ")}>
       <div className="flex min-h-14 shrink-0 items-center justify-between gap-2 px-4">
         <Text as="h2" variant="ui">{title} tools</Text>
-        <AdaptiveSurfaceClose ref={close} aria-label="Close page tools" className="grid size-11 place-items-center rounded-md hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"><X aria-hidden="true" className="size-4" /></AdaptiveSurfaceClose>
+        <PageToolsClose ref={close} onDesktopClose={() => trigger.current?.focus()} aria-label="Close page tools" className="grid size-11 place-items-center rounded-md hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"><X aria-hidden="true" className="size-4" /></PageToolsClose>
       </div>
-      <Tabs defaultValue="controls" className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+      <Tabs value={available ? view : "code"} onValueChange={value => { if (value) setView(value); }} className="flex min-h-0 flex-1 flex-col px-4 pb-4">
         <TabsList aria-label="Component tools" className="shrink-0">
-          <TabsTab value="controls">Controls</TabsTab>
+          <TabsTab value="controls" disabled={!available}>Controls</TabsTab>
           <TabsTab value="code">Code</TabsTab>
         </TabsList>
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain">

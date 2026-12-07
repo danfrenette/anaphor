@@ -344,7 +344,7 @@ function Diff({ source, layout, wrap, controls, context, maxHeight, highlightedL
           <CaretRight aria-hidden="true" />
         </CollapsibleTrigger>
         <FileCode aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-        <div className="min-w-0 flex-1 font-mono text-small [overflow-wrap:anywhere]">
+        <div className="min-w-0 flex-1 font-code text-small [overflow-wrap:anywhere]">
           {file?.prevName && <span className="text-muted-foreground">{file.prevName} → </span>}{path}
         </div>
       </div>

@@ -169,7 +169,8 @@ The manual selects its context rail from the current route. Each playground
 registers its page ID and title through `PlaygroundControls`, which portals locally
 owned controls and Reset into the rail. Controls and Code remain mounted when
 switching tool views, preserving each playground's settings. Pages without a
-playground state that no interactive controls are available. On narrow screens,
+playground disable Controls and show Code. The desktop tools rail can close and
+reopen without reserving space or resetting settings. On narrow screens,
 page tools use an independent adaptive drawer with focus return to its trigger.
 The host has no component-specific types, imports, or rendering branches. Shared
 Select, Check, and Range fields live in `playground-fields.tsx`. Static examples
