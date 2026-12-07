@@ -19,7 +19,7 @@ test("Button has a dedicated page with contextual controls and code", async ({ p
   });
   await page.goto("/button");
   await expect(page.getByRole("heading", { name: "Button", exact: true, level: 1 })).toBeVisible();
-  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  await page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: "Open page tools" }).click();
   const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
   await expect(tools).toBeVisible();
   await tools.getByRole("button", { name: "Tone", exact: true }).click();
@@ -120,7 +120,7 @@ test("route navigation retains history, no-controls context, and overview anchor
   await expect(page.locator("article section[id], article header[id]")).toHaveCount(2);
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
   await page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Color", exact: true }).click();
-  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  if (await page.getByRole("button", { name: "Open page tools", exact: true }).isVisible()) await page.getByRole("button", { name: "Open page tools", exact: true }).click();
   await expect(pageTools(page, "Color").getByRole("tab", { name: "Controls", exact: true })).toBeDisabled();
   await expect(pageTools(page, "Color").getByRole("tab", { name: "Code", exact: true })).toHaveAttribute("aria-selected", "true");
   if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
@@ -129,7 +129,7 @@ test("route navigation retains history, no-controls context, and overview anchor
   await page.getByRole("option", { name: "Input", exact: true }).click();
   await expect(page).toHaveURL(/\/input$/);
   await page.locator("#input").getByRole("heading", { name: "Playground", exact: true }).scrollIntoViewIfNeeded();
-  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  if (await page.getByRole("button", { name: "Open page tools", exact: true }).isVisible()) await page.getByRole("button", { name: "Open page tools", exact: true }).click();
   await expect(page.getByRole(isMobile ? "dialog" : "complementary", { name: "Input tools" })).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
   await page.goBack();
@@ -146,6 +146,8 @@ test("route navigation retains history, no-controls context, and overview anchor
 
 test("page tools close and reopen without losing settings or reserving desktop space", async ({ page, isMobile }) => {
   await page.goto("/button");
+  await expect(pageTools(page, "Button")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open page tools", exact: true })).toHaveAttribute("aria-expanded", "false");
   await openPageTools(page);
   const tools = pageTools(page, "Button");
   await tools.getByRole("button", { name: "Tone", exact: true }).click();
@@ -157,6 +159,7 @@ test("page tools close and reopen without losing settings or reserving desktop s
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   if (!isMobile) {
+    await expect.poll(async () => (await page.locator('[data-slot="workspace-card"]').boundingBox())!.width).toBeGreaterThan(before!.width + 250);
     const after = await page.locator('[data-slot="workspace-card"]').boundingBox();
     expect(after!.width).toBeGreaterThan(before!.width + 250);
   }
@@ -173,4 +176,62 @@ test("page tools close and reopen without losing settings or reserving desktop s
     await expect(tools.getByRole("tab", { name: "Code", exact: true })).toHaveAttribute("aria-selected", "true");
   }
   await page.screenshot({ path: test.info().outputPath("page-tools-toggle.png") });
+});
+
+
+test("page tools mirror sidebar motion and keep keyboard and reduced motion immediate", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/button");
+  const shell = page.locator("[data-app-shell]");
+  const panel = page.locator("[data-page-tools-desktop]");
+  const trigger = page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: "Open page tools" });
+  await expect(panel).toBeHidden();
+  const left = page.getByRole("button", { name: "Collapse sidebar", exact: true });
+  expect(await trigger.locator("svg path").evaluateAll(paths => paths.map(path => path.getAttribute("d")))).toEqual(await left.locator("svg path").evaluateAll(paths => paths.map(path => path.getAttribute("d"))));
+  await trigger.click();
+  const timing = await shell.evaluate(element => ({
+    duration: getComputedStyle(element).transitionDuration,
+    expected: getComputedStyle(element.querySelector('[data-slot="sidebar-provider"]')!).getPropertyValue("--anaphor-sidebar-duration").trim(),
+  }));
+  expect(parseFloat(timing.duration) * 1000).toBe(parseFloat(timing.expected));
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: "Close page tools" }).click();
+  await expect(panel).toHaveAttribute("inert", "");
+  await expect(trigger).toBeFocused();
+  await expect(panel).toBeHidden();
+  await trigger.press("Enter");
+  await expect(panel).toBeVisible();
+  await expect(shell).toHaveCSS("transition-duration", "0s");
+  await panel.getByRole("button", { name: "Close page tools" }).press("Enter");
+  await expect(panel).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await trigger.click();
+  await expect(panel).toBeVisible();
+  await expect(shell).toHaveCSS("transition-property", "none");
+  await page.screenshot({ path: test.info().outputPath("sidebar-tools-open.png") });
+});
+
+
+test("pointer rail motion reverses from its current geometry", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/button");
+  const shell = page.locator("[data-app-shell]");
+  const header = page.locator('[data-slot="workspace-card-header"]');
+  await header.getByRole("button", { name: "Open page tools" }).click();
+  const sampled = await shell.evaluate(element => {
+    const transition = element.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === "grid-template-columns");
+    if (!transition) throw new Error("Expected a running tools-track transition");
+    transition.pause();
+    transition.currentTime = Number(transition.effect!.getTiming().duration) / 2;
+    return { track: parseFloat(getComputedStyle(element).gridTemplateColumns.split(" ").at(-1)!), card: element.querySelector('[data-slot="workspace-card"]')!.getBoundingClientRect().width };
+  });
+  expect(sampled.track).toBeGreaterThan(0);
+  expect(sampled.track).toBeLessThan(320);
+  await header.getByRole("button", { name: "Close page tools" }).click({ force: true });
+  await shell.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))));
+  await expect(page.locator("[data-page-tools-desktop]")).toBeHidden();
+  const closed = await page.locator('[data-slot="workspace-card"]').boundingBox();
+  expect(closed!.width).toBeGreaterThan(sampled.card);
+  await page.screenshot({ path: test.info().outputPath("sidebar-tools-closed.png") });
 });

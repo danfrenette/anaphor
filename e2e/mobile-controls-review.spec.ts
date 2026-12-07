@@ -1,3 +1,4 @@
+import { openPageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 
 for (const viewport of [{ width: 320, height: 720 }, { width: 640, height: 720 }, { width: 667, height: 320 }]) {
@@ -54,6 +55,7 @@ test("narrow code keeps horizontal scrolling inside the drawer", async ({ page }
 test("desktop page tools stay in their context track through tool view changes", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
   await page.goto("/input");
+  await openPageTools(page);
   const tools = page.getByRole("complementary", { name: "Input tools" });
   await expect(tools).toHaveCSS("width", "320px");
   const before = await tools.boundingBox();

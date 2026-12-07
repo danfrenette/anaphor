@@ -5,10 +5,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { seekAnimations } from "./animation";
 import { prepareContentSnapshot } from "./content-snapshot";
 
-async function openButtonTools(page: Page, isMobile: boolean) {
-  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
-}
-
 async function closeButtonTools(page: Page, isMobile: boolean) {
   if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
 }
@@ -71,7 +67,7 @@ test("button demo exposes bounded experiments and resets to approved defaults", 
   await expect(
     page.getByRole("heading", { level: 1, name: "Button", exact: true }),
   ).toBeVisible();
-  await openButtonTools(page, isMobile);
+  await openPageTools(page);
   const demo = page.getByTestId("primary-button");
   const variant = page.getByRole("button", { name: "Variant", exact: true });
   const size = page.getByRole("button", { name: "Size", exact: true });
@@ -81,11 +77,11 @@ test("button demo exposes bounded experiments and resets to approved defaults", 
   await selectControl(page, "Size", "lg");
   await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAccessibleName("Delete item");
-  await openButtonTools(page, isMobile);
+  await openPageTools(page);
   await page.getByRole("checkbox", { name: "Loading", exact: true }).check();
   await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAttribute("aria-busy", "true");
-  await openButtonTools(page, isMobile);
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls" }).click();
   await expect(variant).toHaveText("solid");
   await expect(size).toHaveText("md");
@@ -98,7 +94,7 @@ test("button demo exposes bounded experiments and resets to approved defaults", 
   if (isMobile) {
     await expect(page.getByRole("dialog", { name: "Button tools" })).toBeHidden();
     await expect(page.getByRole("button", { name: "Open page tools" })).toBeFocused();
-    await openButtonTools(page, isMobile);
+    await openPageTools(page);
   } else {
     await page.getByRole("tab", { name: "Code", exact: true }).click();
     await expect(page.getByRole("button", { name: "Variant", exact: true })).toBeHidden();
@@ -130,7 +126,7 @@ for (const theme of ["light", "dark"] as const) {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/button");
-    await openButtonTools(page, isMobile);
+    await openPageTools(page);
     const field = page.getByRole("group", { name: "Primary button example", includeHidden: true });
     await field.evaluate((element, dark) => element.classList.toggle("dark", dark), theme === "dark");
 
@@ -148,7 +144,7 @@ for (const theme of ["light", "dark"] as const) {
           .analyze();
 
         expect(contrast.violations).toEqual([]);
-        await openButtonTools(page, isMobile);
+        await openPageTools(page);
       }
     }
   });
@@ -157,7 +153,7 @@ for (const theme of ["light", "dark"] as const) {
 test("loading preserves action colors while explicit disabled stays neutral", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/button");
-  await openButtonTools(page, isMobile);
+  await openPageTools(page);
   const demo = page.getByTestId("primary-button");
   const field = page.getByRole("group", { name: "Primary button example", includeHidden: true });
   const colors = () =>
@@ -223,7 +219,7 @@ test("default and destructive buttons retain their approved visual appearance", 
 test("icon-only buttons stay square and centered while loading", async ({ page, isMobile }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/button");
-  await openButtonTools(page, isMobile);
+  await openPageTools(page);
   await page.getByRole("checkbox", { name: "Icon only", exact: true }).check();
   const button = page.getByTestId("primary-button");
   const desktopSizes = { xs: 28, sm: 32, md: 40, lg: 48 };
@@ -243,7 +239,7 @@ test("icon-only buttons stay square and centered while loading", async ({ page, 
       if (!icon || !bounds) throw new Error("Button and indicator must have visible bounds");
       expect(icon.x + icon.width / 2).toBeCloseTo(bounds.x + expected / 2, 1);
       expect(icon.y + icon.height / 2).toBeCloseTo(bounds.y + expected / 2, 1);
-      await openButtonTools(page, isMobile);
+      await openPageTools(page);
     }
   }
 });
@@ -291,7 +287,7 @@ test("page tools preserve edits across views and return keyboard focus", async (
 test("loading smoothly adds and removes spinner space without clipping", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/button");
-  await openButtonTools(page, isMobile);
+  await openPageTools(page);
   const button = page.getByTestId("primary-button");
   const loading = page.getByRole("checkbox", { name: "Loading", exact: true });
   const restingWidth = await button.evaluate((element) => element.getBoundingClientRect().width);
@@ -352,7 +348,7 @@ test("loading examples run independently and return to idle", async ({ page }) =
 test("outline and ghost show pressed color with reduced motion", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/button");
-  await openButtonTools(page, isMobile);
+  await openPageTools(page);
   const button = page.getByTestId("primary-button");
   const field = page.getByRole("group", { name: "Primary button example", includeHidden: true });
   for (const dark of [false, true]) {
@@ -369,7 +365,7 @@ test("outline and ghost show pressed color with reduced motion", async ({ page, 
         await page.mouse.up();
         expect(pressedColor).not.toEqual(hoverColor);
         await page.locator("#button").evaluate(element => element.scrollIntoView({ block: "start" }));
-        await openButtonTools(page, isMobile);
+        await openPageTools(page);
       }
     }
   }

@@ -249,7 +249,7 @@ test("icon tabs fade on hover and move the shared selection highlight", async ({
 test("Anaphor control menus select by keyboard and Escape closes one layer at a time", async ({ page, isMobile }) => {
   await page.goto("/button");
   const trigger = page.getByRole("button", { name: "Open page tools" });
-  if (isMobile) await trigger.click();
+  await trigger.click();
   const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
   const variant = tools.getByRole("button", { name: "Variant", exact: true });
   await variant.focus();

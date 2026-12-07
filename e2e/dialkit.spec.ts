@@ -1,10 +1,11 @@
+import { openPageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("Button tools sliders support keyboard and numeric editing and reset", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/button");
-  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  await openPageTools(page);
   const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
   const radius = tools.getByRole("slider", { name: "Radius", exact: true });
   await radius.focus();
@@ -23,7 +24,7 @@ test("Button tools sliders support keyboard and numeric editing and reset", asyn
 
 test("clicking a slider supports immediate keyboard adjustment and numeric editing", async ({ page, isMobile }) => {
   await page.goto("/button");
-  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  await openPageTools(page);
   const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
   const radius = tools.getByRole("slider", { name: "Radius", exact: true });
   const rect = (await radius.boundingBox())!;
@@ -39,7 +40,7 @@ test("clicking a slider supports immediate keyboard adjustment and numeric editi
 test("the visible fill follows rounded values and resets during a click spring", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/button");
-  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  await openPageTools(page);
   const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
   const radius = tools.getByRole("slider", { name: "Radius", exact: true });
   const rect = (await radius.boundingBox())!;
