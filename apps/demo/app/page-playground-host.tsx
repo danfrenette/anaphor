@@ -3,11 +3,11 @@
 import {
   AdaptiveSurfaceBackdrop, AdaptiveSurfaceClose, AdaptiveSurfacePopup,
   AdaptiveSurfacePortal, AdaptiveSurfaceProvider, AdaptiveSurfaceTrigger,
-  Tabs, TabsList, TabsPanel, TabsTab, Text,
+  Tabs, TabsList, TabsPanel, TabsTab, Text, useAdaptiveSurface,
 } from "@anaphor/system";
 import { SlidersHorizontal, X } from "@phosphor-icons/react";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ComponentCode } from "./component-code";
 import { ControlsContext, type Playground } from "./playground-context";
@@ -41,6 +41,11 @@ export function ManualPageToolsTrigger() {
   return <div ref={element => setTriggerTarget(element)} className="ms-auto lg:hidden" />;
 }
 
+function PageToolsPopup(props: ComponentProps<typeof AdaptiveSurfacePopup>) {
+  const { mobile } = useAdaptiveSurface();
+  return <AdaptiveSurfacePopup {...props} render={<div role={mobile ? "dialog" : "complementary"} />} />;
+}
+
 export function ManualPageTools() {
   const tools = useContext(PageToolsContext);
   const close = useRef<HTMLButtonElement>(null);
@@ -52,18 +57,17 @@ export function ManualPageTools() {
     {triggerTarget && createPortal(<AdaptiveSurfaceTrigger ref={trigger} aria-label="Open page tools" className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"><SlidersHorizontal aria-hidden="true" className="size-4" /></AdaptiveSurfaceTrigger>, triggerTarget)}
     <AdaptiveSurfacePortal>
     <AdaptiveSurfaceBackdrop className="fixed inset-0 z-[var(--anaphor-z-backdrop)] bg-black/35" />
-    <AdaptiveSurfacePopup aria-label={`${title} tools`} initialFocus={close} finalFocus={trigger}
-      render={<aside />}
+    <PageToolsPopup aria-label={`${title} tools`} initialFocus={close} finalFocus={trigger}
       className={[
         "col-start-3 row-start-2 flex min-h-0 w-80 flex-col",
         "bg-muted text-foreground",
         "max-lg:fixed max-lg:inset-y-0 max-lg:end-0 max-lg:z-[var(--anaphor-z-overlay)]",
         "max-lg:w-[min(24rem,calc(100vw-2rem))] lg:relative",
       ].join(" ")}>
-      <header className="flex min-h-14 shrink-0 items-center justify-between gap-2 px-4">
+      <div className="flex min-h-14 shrink-0 items-center justify-between gap-2 px-4">
         <Text as="h2" variant="ui">{title} tools</Text>
         <AdaptiveSurfaceClose ref={close} aria-label="Close page tools" className="grid size-11 place-items-center rounded-md hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"><X aria-hidden="true" className="size-4" /></AdaptiveSurfaceClose>
-      </header>
+      </div>
       <Tabs defaultValue="controls" className="flex min-h-0 flex-1 flex-col px-4 pb-4">
         <TabsList aria-label="Component tools" className="shrink-0">
           <TabsTab value="controls">Controls</TabsTab>
@@ -77,6 +81,6 @@ export function ManualPageTools() {
           <TabsPanel value="code" keepMounted className="data-[hidden]:hidden"><ComponentCode sectionId={sectionId} /></TabsPanel>
         </div>
       </Tabs>
-    </AdaptiveSurfacePopup>
+    </PageToolsPopup>
   </AdaptiveSurfacePortal></AdaptiveSurfaceProvider>;
 }

@@ -78,19 +78,23 @@ test("button demo exposes bounded experiments and resets to approved defaults", 
   await expect(size).toHaveText("md");
   await selectControl(page, "Tone", "danger");
   await selectControl(page, "Size", "lg");
+  await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAccessibleName("Delete item");
+  await openButtonTools(page, isMobile);
   await page.getByRole("checkbox", { name: "Loading", exact: true }).check();
+  await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAttribute("aria-busy", "true");
+  await openButtonTools(page, isMobile);
   await page.getByRole("button", { name: "Reset controls" }).click();
   await expect(variant).toHaveText("solid");
   await expect(size).toHaveText("md");
   await expect(page.getByRole("checkbox", { name: "Loading", exact: true })).not.toBeChecked();
+  await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAccessibleName("Execute");
   await expect(demo).toBeEnabled();
   await expect(demo).not.toHaveAttribute("aria-busy");
 
   if (isMobile) {
-    await closeButtonTools(page, isMobile);
     await expect(page.getByRole("dialog", { name: "Button tools" })).toBeHidden();
     await expect(page.getByRole("button", { name: "Open page tools" })).toBeFocused();
     await openButtonTools(page, isMobile);
@@ -228,6 +232,7 @@ test("icon-only buttons stay square and centered while loading", async ({ page, 
       ? Math.max(44, desktopSizes[size]) : desktopSizes[size];
     for (const loading of [false, true]) {
       await page.getByRole("checkbox", { name: "Loading", exact: true }).setChecked(loading);
+      await closeButtonTools(page, isMobile);
       await expect(button).toHaveAccessibleName("Execute");
       const bounds = await button.boundingBox();
       expect(bounds?.width).toBe(expected);
@@ -237,6 +242,7 @@ test("icon-only buttons stay square and centered while loading", async ({ page, 
       if (!icon || !bounds) throw new Error("Button and indicator must have visible bounds");
       expect(icon.x + icon.width / 2).toBeCloseTo(bounds.x + expected / 2, 1);
       expect(icon.y + icon.height / 2).toBeCloseTo(bounds.y + expected / 2, 1);
+      await openButtonTools(page, isMobile);
     }
   }
 });

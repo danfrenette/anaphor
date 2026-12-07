@@ -149,6 +149,7 @@ async function checkBrowser(browser, directory, item, fontDelivery = "embedded")
         const rect = element.getBoundingClientRect();
         return { family: style.fontFamily, weight: style.fontWeight, style: style.fontStyle, width: rect.width, height: rect.height };
       }));
+      assert.match(specimens[4].family, /OpenMono/, "Literal source glyphs must use OpenMono, not the data font");
       const evidence = path.join(root, "test-results/registry-fonts");
       await mkdir(evidence, { recursive: true });
       for (const theme of ["light", "dark"]) {

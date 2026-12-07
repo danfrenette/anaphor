@@ -16,7 +16,11 @@ export function TypographyOverview() {
       </div>
       <section aria-label="Code and data" className="mt-8 grid min-w-0 gap-6 border-t border-border pt-6">
         <div className="min-w-0"><Text as="h3" variant="ui">Literal code · OpenMono</Text>
-          <pre tabIndex={0} aria-label="Literal code specimen" className="mt-3 overflow-x-auto p-3 font-code text-ui font-normal not-italic focus-visible:outline-2 focus-visible:outline-ring"><code>{'const draft = await saveDraft("A useful record");'}</code></pre>
+          <pre tabIndex={0} aria-label="Literal code specimen" className={[
+            "mt-3 overflow-x-auto p-3",
+            "font-code text-ui font-normal not-italic",
+            "focus-visible:outline-2 focus-visible:outline-ring",
+          ].join(" ")}><code>{'const draft = await saveDraft("A useful record");'}</code></pre>
         </div>
         <div><Text as="h3" variant="ui">Data · Magda Clean Mono</Text>
           <Text as="span" variant="code" aria-label="Data specimen" className="mt-3 block">acct_042 · 1,280 × 720 · 08 / 24</Text>

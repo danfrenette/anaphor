@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("literal code loads OpenMono while data retains Magda Clean Mono", async ({ page }) => {
   await page.goto("/typography");
-  const code = page.getByLabel("Literal code specimen", { exact: true });
+  const code = page.getByLabel("Literal code specimen", { exact: true }).locator("code");
   const data = page.getByLabel("Data specimen", { exact: true });
   await expect(code).toHaveCSS("font-family", /OpenMono/);
   await expect(data).toHaveCSS("font-family", /Magda Clean Mono/);

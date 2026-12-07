@@ -248,6 +248,7 @@
 }
 
 @layer components {
+  .font-code :where(code) { font-family: inherit; }
   .anaphor-prose {
     max-width: var(--container-reading);
     font-family: var(--font-sans);
