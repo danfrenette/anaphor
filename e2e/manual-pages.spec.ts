@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { closePageTools, openPageTools, pageTools } from "./page-tools";
 
 test("references have individual pages and an independent expanding-surface example", async ({ page }) => {
   for (const [path, title] of [["/color", "Color"], ["/input", "Input"], ["/card", "Card"], ["/morph-surface", "Morph surface"]]) {
@@ -76,6 +77,28 @@ test("individual reference examples retain a readable heading hierarchy", async 
     expect((await new AxeBuilder({ page }).include("#content").withRules(["heading-order"]).analyze()).violations).toEqual([]);
   }
 });
+
+for (const path of ["/color", "/breadcrumb"]) {
+  test(`${path} reference retains a readable heading hierarchy`, async ({ page }) => {
+    await page.goto(path);
+    expect((await new AxeBuilder({ page }).include("#content").withRules(["heading-order"]).analyze()).violations).toEqual([]);
+  });
+}
+
+for (const [state, title] of [["Records", "Studio projects"], ["Empty", "No projects yet"], ["Error", "Projects couldn’t load"]]) {
+  test(`Advanced data table retains a readable heading hierarchy in ${state} state`, async ({ page }) => {
+    await page.goto("/data-table");
+    await page.getByRole("tab", { name: "Advanced", exact: true }).click();
+    if (state !== "Records") {
+      await openPageTools(page);
+      await pageTools(page, "Data table").getByRole("button", { name: "Preview state", exact: true }).click();
+      await page.getByRole("menuitemradio", { name: state, exact: true }).click();
+      await closePageTools(page);
+    }
+    await expect(page.getByRole("group", { name: "Data table preview", exact: true }).getByRole("heading", { name: title, exact: true })).toBeVisible();
+    expect((await new AxeBuilder({ page }).include("#content").withRules(["heading-order"]).analyze()).violations).toEqual([]);
+  });
+}
 
 test("every index destination loads its own reference and retains legacy compatibility", async ({ page, isMobile }) => {
   test.setTimeout(90_000);

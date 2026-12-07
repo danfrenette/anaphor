@@ -37,7 +37,7 @@ export function BreadcrumbBrowser({ ancestorsOnly }: { ancestorsOnly: boolean })
         </BreadcrumbItem>)}
       </BreadcrumbList>
     </Breadcrumb>}
-    <Text ref={heading} as="h4" variant="ui" tabIndex={-1} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{current.number} {current.title}</Text>
+    <Text ref={heading} as="h3" variant="ui" tabIndex={-1} className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{current.number} {current.title}</Text>
     {depth < sections.length - 1 && <Button nativeButton type="button" iconOnly={false} loading={false} shape="square" size="xs" tone="neutral" variant="outline" onClick={() => browse(depth + 1)}><ButtonLabel>Explore next subsection</ButtonLabel></Button>}
   </div>;
 }

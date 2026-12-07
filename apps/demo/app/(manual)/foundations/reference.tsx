@@ -118,7 +118,7 @@ export function FoundationReference({ tokens, themes, springs }: { tokens: Token
       <Collapsible className="mt-5"><CollapsibleTrigger className="min-h-11 text-muted-foreground"><CaretRight aria-hidden="true" />Component-only color roles</CollapsibleTrigger><CollapsibleContent className="px-2 pb-2">{(["light", "dark"] as const).map(value => <div key={value} className={themeVisibility[value]}><TokenList tokens={themes[value]} names={["--anaphor-checkbox-mark", "--anaphor-input-disabled"]} /></div>)}</CollapsibleContent></Collapsible>
     </section>
     <section aria-labelledby="type-reference"><Text as="h2" variant="section" id="type-reference">Type and reading</Text>
-      <p className="mt-4 text-body">Three families, purpose-based sizes, a 65ch reading measure. <Link className="underline" href="/typography">See typography in use</Link>, including uppercase section titles and article rhythm.</p>
+      <p className="mt-4 text-body">Four families, purpose-based sizes, a 65ch reading measure. <Link className="underline" href="/typography">See typography in use</Link>, including uppercase section titles and article rhythm.</p>
       <TokenList tokens={tokens} names={names.filter(name => /^--(font-|text-|leading-|tracking-|container-reading|spacing-prose)/.test(name))} />
       <p className="mt-4 text-ui">Prose h3 also uses Tailwind’s text-xl (1.25rem). Weight utilities remain Tailwind defaults: normal 400, medium 500, bold 700, black 900.</p>
     </section>

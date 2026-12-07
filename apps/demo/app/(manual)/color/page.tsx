@@ -47,7 +47,7 @@ export default function ColorPage() { return <main id="content" tabIndex={-1} cl
 
             <div className="mt-8 border-y border-border py-5">
               <div className="flex items-baseline justify-between gap-4">
-                <Text as="h3" variant="label" className="uppercase">
+                <Text as="h2" variant="label" className="uppercase">
                   Neutral roles
                 </Text>
                 <p className="text-label text-muted-foreground">06 roles</p>
@@ -71,7 +71,7 @@ export default function ColorPage() { return <main id="content" tabIndex={-1} cl
 
             <div className="border-b border-border py-5">
               <div className="flex items-baseline justify-between gap-4">
-                <Text as="h3" variant="label" className="uppercase">
+                <Text as="h2" variant="label" className="uppercase">
                   Chromatic signals
                 </Text>
                 <p className="text-label text-muted-foreground">{String(chromaticRoles.length).padStart(2, "0")} roles</p>
@@ -99,7 +99,7 @@ export default function ColorPage() { return <main id="content" tabIndex={-1} cl
             <div className="mt-8">
               <Card variant="default">
                 <CardHeader>
-                  <CardTitle as="h3" variant="label">
+                  <CardTitle as="h2" variant="label">
                     Color roles
                   </CardTitle>
                 </CardHeader>
