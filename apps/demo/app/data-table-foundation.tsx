@@ -22,7 +22,7 @@ function ProjectCard({ project, selected, onSelect }: { project: RecordItem; sel
           <Checkbox aria-label={`Select ${project.name}`} checked={selected} onCheckedChange={onSelect} />
         </Field>
       </div>
-      <CardTitle as="h3" variant="heading" className="text-balance break-words">{project.name}</CardTitle>
+      <CardTitle as="h2" variant="heading" className="text-balance break-words">{project.name}</CardTitle>
       <CardDescription>{project.category}</CardDescription>
     </CardHeader>
     <CardContent className="mt-auto">
@@ -39,8 +39,8 @@ export function DataTableFoundation() {
   const [status, setStatus] = useState<CatalogState>("ready");
   const table = useDataTable({ data: status === "empty" ? emptyRecords : records, columns, getRowId: row => row.id, processing: "local", enableRowSelection: true, autoResetPageIndex: false, initialState: { pagination: { pageIndex: 0, pageSize: 4 } } });
   function resetSearch() { table.setGlobalFilter(""); table.setPageIndex(0); setStatus("ready"); }
-  const empty = <div className="flex min-h-72 flex-col items-center justify-center gap-3 px-4 text-center"><Text as="h3" variant="subheading">No matching projects</Text><p className="max-w-sm text-ui text-muted-foreground">Clear the search to show all projects.</p><Button nativeButton type="button" variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false} onClick={resetSearch}><ButtonLabel>Show all projects</ButtonLabel></Button></div>;
-  const state = status === "ready" || status === "empty" ? { status: "ready", emptyContent: empty } as const : { status, statusContent: <div className="flex min-h-72 flex-col items-center justify-center gap-3 px-4 text-center"><Text as="h3" variant="subheading">{status === "loading" ? "Loading projects…" : "Projects couldn’t load."}</Text><p className="max-w-sm text-ui text-muted-foreground">{status === "loading" ? "Your selection stays in place." : "Your selection is saved. Try loading the collection again."}</p>{status === "error" && <Button nativeButton type="button" variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false} onClick={() => setStatus("ready")}><ButtonLabel>Retry projects</ButtonLabel></Button>}</div> } as const;
+  const empty = <div className="flex min-h-72 flex-col items-center justify-center gap-3 px-4 text-center"><Text as="h2" variant="subheading">No matching projects</Text><p className="max-w-sm text-ui text-muted-foreground">Clear the search to show all projects.</p><Button nativeButton type="button" variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false} onClick={resetSearch}><ButtonLabel>Show all projects</ButtonLabel></Button></div>;
+  const state = status === "ready" || status === "empty" ? { status: "ready", emptyContent: empty } as const : { status, statusContent: <div className="flex min-h-72 flex-col items-center justify-center gap-3 px-4 text-center"><Text as="h2" variant="subheading">{status === "loading" ? "Loading projects…" : "Projects couldn’t load."}</Text><p className="max-w-sm text-ui text-muted-foreground">{status === "loading" ? "Your selection stays in place." : "Your selection is saved. Try loading the collection again."}</p>{status === "error" && <Button nativeButton type="button" variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false} onClick={() => setStatus("ready")}><ButtonLabel>Retry projects</ButtonLabel></Button>}</div> } as const;
   const selected = table.getSelectedRowModel().rows.length;
   return <section aria-label="Shared catalog foundation" className="min-w-0 space-y-4">
 

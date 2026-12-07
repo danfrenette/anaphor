@@ -75,7 +75,7 @@ test("purpose variants own wrapping and reading measure without caller styling",
     }
   }
   await page.evaluate(() => document.documentElement.style.removeProperty("--container-reading"));
-  await page.goto("/#input");
+  await page.goto("/input");
   await expect(page.locator('[data-slot="field-description"]:visible').first()).toHaveCSS("text-wrap-style", "pretty");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -99,7 +99,7 @@ test("semantic overrides retain purpose styling and prose respects exclusions", 
     await expect(heading).toHaveCSS("text-wrap-style", "auto");
     await heading.evaluate(element => element.remove());
   }
-  await page.goto("/");
+  await page.goto("/color");
   const label = page.locator('[data-slot="card-title"][data-variant="label"]').first();
   await expect(label).toHaveCSS("font-family", /Inter/);
   await expect(label).toHaveCSS("font-weight", "500");

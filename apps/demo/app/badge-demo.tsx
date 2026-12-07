@@ -5,7 +5,7 @@ import { BadgePlayground } from "./badge-playground";
 
 export function BadgeDemo() {
   return <Section id="badge" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Badge</Text>
+    <Text as="h1" variant="title">Badge</Text>
     <Text as="p" variant="description" className="mt-3">A small label for a category, count, or status. Badges describe; buttons act.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Variants" code={`<Badge variant="soft" size="md" shape="square">Published</Badge>
@@ -40,7 +40,7 @@ export function BadgeDemo() {
         </div>
       </CatalogExample>
       <div>
-        <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+        <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
         <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore variants, sizes, shapes, and icons.</p>
         <BadgePlayground />
       </div>

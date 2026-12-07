@@ -1,3 +1,4 @@
+import { openPageTools, closePageTools, pageTools } from "./page-tools";
 import { selectControl } from "./playground-select";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
@@ -249,11 +250,12 @@ test("icon-only buttons stay square and centered while loading", async ({ page, 
 
 test("cards compose readable surfaces in both themes", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#card");
-  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 2 })).toBeVisible();
+  await page.goto("/card");
+  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 1 })).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
-  await expect(page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Card", exact: true })).toHaveAttribute("href", "/#card");
+  await expect(page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Card", exact: true })).toHaveAttribute("href", "/card");
   if (isMobile) await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
+  const snapshotStyle = await prepareContentSnapshot(page);
   const card = page.locator('[aria-labelledby="card-project-title"]');
   for (const theme of ["light", "dark"] as const) {
     await page.locator("html").evaluate((element, dark) => element.classList.toggle("dark", dark), theme === "dark");
@@ -261,47 +263,30 @@ test("cards compose readable surfaces in both themes", async ({ page, isMobile }
     expect(result.violations).toEqual([]);
     await expect(card).toHaveScreenshot(`card-${theme}.png`);
   }
+  await snapshotStyle.evaluate(element => element.parentNode?.removeChild(element));
 });
 
-test("controls preserve edits across switches and return keyboard focus", async ({ page, isMobile }) => {
+test("page tools preserve edits across views and return keyboard focus", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.getByRole("tab", { name: /Open .* controls/ })).toHaveCount(0);
-  const visit = async (name: string) => {
-    if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
-    await page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name, exact: true }).click();
-    const trigger = page.getByRole("tab", { name: `Open ${name} controls` });
-    await trigger.focus();
-    await page.keyboard.press("Enter");
-    const panel = page.getByRole("region", { name: `${name} controls` });
-    await expect(trigger).toBeFocused();
-    return panel;
-  };
-  await visit("Input");
+  await page.goto("/input");
+  await openPageTools(page);
+  const tools = pageTools(page, "Input");
   await selectControl(page, "Size", "lg");
-  await page.getByRole("button", { name: "Close controls" }).click();
-  await visit("Card");
-  await page.getByRole("checkbox", { name: "Footer", exact: true }).uncheck();
-  await expect(page.locator('[aria-labelledby="card-project-title"]').getByRole("button", { name: "Open workspace" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Close controls" }).click();
-  await visit("Input");
-  await expect(page.getByLabel("Size", { exact: true })).toHaveText("lg");
-  await page.getByLabel("Size", { exact: true }).focus();
-  await page.keyboard.press("Escape");
-  const trigger = page.getByRole("tab", { name: "Open Input controls" });
-  await expect(trigger).toBeFocused();
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  const cardPanel = await visit("Card");
-  await page.getByRole("button", { name: "Reset controls" }).click();
-  await expect(page.locator('[aria-labelledby="card-project-title"]').getByRole("button", { name: "Open workspace" })).toBeVisible();
-  const bounds = await cardPanel.boundingBox();
-  if (!bounds) throw new Error("The controls panel must have visible bounds");
-  expect(bounds.x).toBeGreaterThanOrEqual(0);
-  expect(bounds.y).toBeGreaterThanOrEqual(0);
-  const accessibility = await new AxeBuilder({ page }).include('[data-slot="morph-surface"]').withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  await tools.getByRole("tab", { name: "Code", exact: true }).click();
+  await expect(tools.getByLabel("Usage", { exact: true })).toBeVisible();
+  await tools.getByRole("tab", { name: "Controls", exact: true }).click();
+  await expect(tools.getByRole("button", { name: "Size", exact: true })).toHaveText("lg");
+  await tools.getByRole("button", { name: "Reset controls" }).click();
+  await expect(tools.getByRole("button", { name: "Size", exact: true })).toHaveText("md");
+  if (isMobile) {
+    await tools.getByRole("button", { name: "Size", exact: true }).press("Escape");
+    await expect(tools).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open page tools" })).toBeFocused();
+  }
+  await closePageTools(page);
+  const accessibility = await new AxeBuilder({ page }).include('[data-app-shell]').withTags(["wcag2a", "wcag2aa", "wcag22aa"]).exclude('[data-tone="accent"][data-variant="solid"]').analyze();
   expect(accessibility.violations).toEqual([]);
 });
-
 
 test("loading smoothly adds and removes spinner space without clipping", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -393,11 +378,11 @@ test("outline and ghost show pressed color with reduced motion", async ({ page, 
 test("composed anchor navigates by keyboard", async ({ page }) => {
   await page.goto("/button");
   const anchor = page.getByRole("button", { name: "Explore Card" });
-  await expect(anchor).toHaveAttribute("href", "/#card");
+  await expect(anchor).toHaveAttribute("href", "/card");
   await anchor.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/#card$/);
-  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\/card$/);
+  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 1 })).toBeVisible();
 });
 
 test("card copy confirms a write", async ({ page }) => {
@@ -407,7 +392,7 @@ test("card copy confirms a write", async ({ page }) => {
       writeText: async (value: string) => { document.documentElement.dataset.copiedText = value; },
     } });
   });
-  await page.goto("/#card");
+  await page.goto("/card");
   const copy = page.getByRole("button", { name: "Copy development command" });
   const status = page.getByRole("group", { name: "Local development", exact: true }).getByRole("status");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
@@ -425,14 +410,14 @@ test("card copy confirms a write", async ({ page }) => {
 });
 
 test("reference card links to its documentation", async ({ page }) => {
-  await page.goto("/#card");
+  await page.goto("/card");
   await page.getByRole("link", { name: "Read the reference", exact: true }).click();
   await expect(page).toHaveURL(/\/foundations#layout-reference$/);
   await expect(page.getByRole("heading", { name: "Layout", exact: true })).toBeVisible();
 });
 
 test("showcase previews reflow in both themes", async ({ page }) => {
-  await page.goto("/#card");
+  await page.goto("/card");
   const snapshotStyle = await prepareContentSnapshot(page);
   const showcase = page.locator('#card [data-variant="showcase"]').first();
   await showcase.scrollIntoViewIfNeeded();

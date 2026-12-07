@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test";
 
 const section = (page: import("@playwright/test").Page, id: string) => page.locator(`[data-slot="section"][id="${id}"]`);
 const sectionTarget = async (page: import("@playwright/test").Page, id: string) => {
-  const body = await page.locator('[data-slot="workspace-card-body"]').first().boundingBox();
+  const body = await page.locator("[data-section-scroller]").boundingBox();
   if (!body) throw new Error("Missing card scroll body");
   return body.y + Number.parseFloat(await section(page, id).evaluate(element => getComputedStyle(element).scrollMarginTop));
 };
 
 test("manual navigation moves focus, retargets held keys, and keeps the URL quiet", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/sections-fixture");
   await page.keyboard.press("j");
   await expect(section(page, "principles")).toBeFocused();
   await page.keyboard.down("j");
@@ -32,10 +32,10 @@ test("manual navigation moves focus, retargets held keys, and keeps the URL quie
 });
 
 test("manual scrolling determines the next section and Tab enters its content", async ({ page, isMobile }) => {
-  await page.goto("/");
+  await page.goto("/sections-fixture");
   await section(page, "typography").evaluate(element => element.scrollIntoView({ block: "start", behavior: "instant" }));
   await expect(section(page, "typography")).toHaveAttribute("data-active", "");
-  if (!isMobile) await expect(page.getByRole("link", { name: "Typography", exact: true })).toHaveAttribute("aria-current", "page");
+  if (!isMobile) await expect(page.getByRole("navigation", { name: "Fixture index" }).getByRole("link", { name: "typography", exact: true })).toHaveAttribute("aria-current", "page");
   await page.keyboard.press("j");
   await expect(section(page, "button")).toBeFocused();
   await page.keyboard.press("k");
@@ -45,7 +45,7 @@ test("manual scrolling determines the next section and Tab enters its content", 
 });
 
 test("typing and modal navigation never move the underlying manual", async ({ page, isMobile }) => {
-  await page.goto("/#input");
+  await page.goto("/sections-fixture#input");
   const input = section(page, "input").getByRole("textbox").first();
   await input.focus();
   await page.keyboard.type("jkggG");
@@ -64,8 +64,8 @@ test("typing and modal navigation never move the underlying manual", async ({ pa
 
 test("uses 100 ms motion and reduced motion settles immediately", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  await expect(page.locator('[data-slot="sections"]')).toHaveCSS("--anaphor-section-duration", /^(100ms|0?\.1s)$/);
+  await page.goto("/sections-fixture");
+  await expect(page.locator('[data-slot="sections"]').last()).toHaveCSS("--anaphor-section-duration", /^(100ms|0?\.1s)$/);
   await page.keyboard.press("j");
   await expect.poll(async () => Math.abs(((await section(page, "principles").boundingBox())?.y ?? 0) - await sectionTarget(page, "principles"))).toBeLessThan(1);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -78,13 +78,13 @@ test("uses 100 ms motion and reduced motion settles immediately", async ({ page 
 });
 
 test("card section spacing follows its navigation offset", async ({ page }) => {
-  await page.goto("/");
-  await page.locator('[data-slot="sections"]').evaluate(element => element.style.setProperty("--anaphor-section-offset", "96px"));
+  await page.goto("/sections-fixture");
+  await page.locator('[data-slot="sections"]').last().evaluate(element => element.style.setProperty("--anaphor-section-offset", "96px"));
   await expect(section(page, "principles")).toHaveCSS("scroll-margin-top", "96px");
   await page.keyboard.press("j");
   await expect.poll(async () => Math.abs(((await section(page, "principles").boundingBox())?.y ?? 0) - await sectionTarget(page, "principles"))).toBeLessThan(1);
   await expect(section(page, "principles")).toHaveAttribute("data-active", "");
-  await page.locator('[data-slot="sections"]').evaluate(element => element.style.setProperty("--anaphor-section-offset", "128px"));
+  await page.locator('[data-slot="sections"]').last().evaluate(element => element.style.setProperty("--anaphor-section-offset", "128px"));
   await page.keyboard.press("j");
   await expect(section(page, "color")).toHaveCSS("scroll-margin-top", "128px");
   await expect.poll(async () => Math.abs(((await section(page, "color").boundingBox())?.y ?? 0) - await sectionTarget(page, "color"))).toBeLessThan(1);

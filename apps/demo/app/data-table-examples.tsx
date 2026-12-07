@@ -19,7 +19,7 @@ export function DataTableExamples({ catalog, treatments, density }: { catalog: R
     <TabsPanel value="treatments" keepMounted className="min-w-0 data-[hidden]:hidden">{treatments}</TabsPanel>
     <TabsPanel value="density" keepMounted className="min-w-0 data-[hidden]:hidden">{density}</TabsPanel>
     <TabsPanel value="advanced" keepMounted className="min-w-0 space-y-4 data-[hidden]:hidden">
-      <div><Text as="h3" variant="heading">Advanced playground</Text><Text as="p" variant="description" className="mt-2">Explore column order, density, and responsive behavior with Controls.</Text></div>
+      <div><Text as="h2" variant="heading">Advanced playground</Text><Text as="p" variant="description" className="mt-2">Explore column order, density, and responsive behavior with Controls.</Text></div>
       <DataTablePlayground active={example === "advanced"} />
       <p className="text-small text-muted-foreground">A native-table composition for additional experiments. The Catalog tab demonstrates the shared DataTable component.</p>
     </TabsPanel>

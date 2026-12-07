@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 for (const theme of ["light", "dark"] as const) {
   test(`content-shaped skeleton preserves wrapped geometry in ${theme} theme`, async ({ page }) => {
-    await page.goto("/#skeleton");
+    await page.goto("/skeleton");
     await page.evaluate(theme => document.documentElement.classList.toggle("dark", theme === "dark"), theme);
     const section = page.locator("#skeleton");
     await section.scrollIntoViewIfNeeded();
@@ -31,7 +31,7 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 test("effects support keyboard selection and static reduced motion", async ({ page }) => {
-  await page.goto("/#skeleton");
+  await page.goto("/skeleton");
   const section = page.locator("#skeleton");
   const pulse = section.getByRole("tab", { name: "Pulse", exact: true });
   await pulse.focus();
@@ -50,7 +50,7 @@ test("effects support keyboard selection and static reduced motion", async ({ pa
 });
 
 test("media fades into reserved space while text and interaction are immediate", async ({ page }) => {
-  await page.goto("/#skeleton");
+  await page.goto("/skeleton");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
   const section = page.locator("#skeleton");
   const region = section.locator('[data-slot="skeleton-region"]:visible');
@@ -113,7 +113,7 @@ test("media fades into reserved space while text and interaction are immediate",
 
 
 test("skeleton catalog exposes shape and effect references with inline code", async ({ page }) => {
-  await page.goto("/#skeleton");
+  await page.goto("/skeleton");
   const section = page.locator("#skeleton");
   for (const name of ["Shapes", "Effects", "Playground"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();

@@ -17,7 +17,7 @@ export function SkeletonDemo() {
   const [isLoading, setLoading] = useState(true);
   return <Section id="skeleton" className="border-t border-border py-12">
     <header>
-      <Text as="h2" variant="title">Skeleton</Text>
+      <Text as="h1" variant="title">Skeleton</Text>
       <Text as="p" variant="description" className="mt-3">A preview of what’s coming. The same content sets the size in both states, so text wraps and media stays in place.</Text>
     </header>
     <div className="mt-10 space-y-10">
@@ -44,7 +44,7 @@ export function SkeletonDemo() {
   <Card variant="default">
     <CardContent>
       <SkeletonBox reveal="fade">{cover}</SkeletonBox>
-      <Text as="h4" variant="heading">
+      <Text as="h3" variant="heading">
         <SkeletonText>Room for the work</SkeletonText>
       </Text>
       <Text as="p" variant="body">
@@ -74,7 +74,7 @@ export function SkeletonDemo() {
               </SkeletonBox>
               <div className="min-w-0">
                 <Text as="p" variant="label"><SkeletonText>Design journal</SkeletonText></Text>
-                <Text as="h4" variant="heading" className="mt-3"><SkeletonText>Room for the work</SkeletonText></Text>
+                <Text as="h3" variant="heading" className="mt-3"><SkeletonText>Room for the work</SkeletonText></Text>
                 <Text as="p" variant="body" className="mt-3"><SkeletonText>A useful interface leaves room for the task. Clear structure and a steady rhythm let the details take their place.</SkeletonText></Text>
                 <Text as="p" variant="caption" className="mt-6"><SkeletonText>October 03 · 6 min read</SkeletonText></Text>
               </div>

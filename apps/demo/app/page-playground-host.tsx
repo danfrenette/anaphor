@@ -18,7 +18,7 @@ const PageToolsContext = createContext<PageTools | null>(null);
 
 export function PagePlaygroundHost({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const page = groups.flatMap(group => group.items).find(item => item.href === pathname);
+  const page = groups.flatMap(group => group.items).find(item => item.href === (pathname === "/" ? "/#purpose" : pathname));
   const [playgrounds, setPlaygrounds] = useState<Playground[]>([]);
   const [target, setTarget] = useState<HTMLDivElement | null>(null);
   const [triggerTarget, setTriggerTarget] = useState<HTMLDivElement | null>(null);
@@ -28,7 +28,7 @@ export function PagePlaygroundHost({ children }: { children: ReactNode }) {
   }, []);
   const activeId = page?.id;
   return <ControlsContext value={{ register, activeId, target }}>
-    <PageToolsContext value={{ title: page?.label ?? "Manual", sectionId: activeId ?? "purpose", available: playgrounds.some(item => item.sectionId === activeId), target: setTarget, triggerTarget, setTriggerTarget }}>
+    <PageToolsContext value={page ? { title: page?.label ?? "Manual", sectionId: activeId ?? "purpose", available: playgrounds.some(item => item.sectionId === activeId), target: setTarget, triggerTarget, setTriggerTarget } : null}>
       {children}
     </PageToolsContext>
   </ControlsContext>;
@@ -75,7 +75,7 @@ export function ManualPageTools() {
         </TabsList>
         <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <TabsPanel value="controls" keepMounted className="data-[hidden]:hidden">
-            {!available && <p className="text-small text-muted-foreground">No interactive controls on this page.</p>}
+            {!available && <p className="text-small text-muted-foreground">No controls in this panel.</p>}
             <div ref={element => target(element)} />
           </TabsPanel>
           <TabsPanel value="code" keepMounted className="data-[hidden]:hidden"><ComponentCode sectionId={sectionId} /></TabsPanel>

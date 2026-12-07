@@ -5,7 +5,7 @@ import { CheckboxPlayground, CheckboxRequiredExample, CheckboxSelectionExample }
 export function CheckboxDemo() {
   return (
     <Section id="checkbox" className="border-t border-border py-12">
-      <Text as="h2" variant="title">Checkbox</Text>
+      <Text as="h1" variant="title">Checkbox</Text>
       <Text as="p" variant="description" className="mt-3">Choose one or more options. Labels explain the choice; a mixed state represents a partial selection.</Text>
       <div className="mt-10 space-y-10">
         <CatalogExample title="States" code={`<Field orientation="horizontal">
@@ -81,7 +81,7 @@ const [selected, setSelected] = useState(channels.slice(0, 1));
         </CatalogExample>
 
         <div>
-          <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+          <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
           <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore selection, mixed state, and availability.</p>
           <CheckboxPlayground />
         </div>

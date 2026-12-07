@@ -1,3 +1,4 @@
+import { closePageTools, openPageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { selectControl } from "./playground-select";
@@ -6,12 +7,11 @@ test("the manual index opens uploads with shared controls and code", async ({ pa
   await page.goto("/");
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
   const link = page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "File upload", exact: true });
-  await expect(link).toHaveAttribute("href", "/#file-upload");
+  await expect(link).toHaveAttribute("href", "/file-upload");
   await link.click();
-  await expect(page).toHaveURL(/\/#file-upload$/);
-  await expect(page.getByRole("heading", { name: "File upload", level: 2, exact: true })).toBeVisible();
-  await expect(page.locator("#file-upload")).toHaveAttribute("data-active", "");
-  await page.getByRole("tab", { name: "Open File upload controls", exact: true }).click();
+  await expect(page).toHaveURL(/\/file-upload$/);
+  await expect(page.getByRole("heading", { name: "File upload", level: 1, exact: true })).toBeVisible();
+  await openPageTools(page);
   await expect(page.getByRole("button", { name: "Scenario", exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Code", exact: true }).click();
   await expect(page.getByLabel("Install", { exact: true })).toContainText("danfrenette/anaphor/file-upload");
@@ -20,7 +20,7 @@ test("the manual index opens uploads with shared controls and code", async ({ pa
 
 test("multiple real files retain the batch initiator through completion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#file-upload");
+  await page.goto("/file-upload");
   await page.locator('input[type="file"]').setInputFiles([
     { name: "first.txt", mimeType: "text/plain", buffer: Buffer.from("First file") },
     { name: "second.md", mimeType: "text/markdown", buffer: Buffer.from("# Second file") },
@@ -45,11 +45,12 @@ test("multiple real files retain the batch initiator through completion", async 
 });
 
 test("RTL activity traverses the complete track and reduces to a static indicator", async ({ page }) => {
-  await page.goto("/#file-upload");
+  await page.goto("/file-upload");
   await page.getByRole("button", { name: "Use sample files", exact: true }).click();
-  await page.getByRole("tab", { name: "Open File upload controls", exact: true }).click();
+  await openPageTools(page);
   await page.getByRole("checkbox", { name: "Mirror layout (RTL)", exact: true }).check();
   await selectControl(page, "Inspect state", "processing");
+  await closePageTools(page);
   const track = page.locator('[data-slot="file-upload-progress"]').first();
   await expect(track.getByRole("progressbar")).not.toHaveAttribute("value");
   const segment = track.locator("span");
@@ -74,7 +75,7 @@ test("RTL activity traverses the complete track and reduces to a static indicato
 
 
 test("upload playground exposes inline code without changing selection", async ({ page }) => {
-  await page.goto("/#file-upload");
+  await page.goto("/file-upload");
   const section = page.locator("#file-upload");
   await expect(section.getByRole("heading", { name: "Playground", exact: true })).toBeVisible();
   await section.getByRole("button", { name: "Use sample files" }).click();

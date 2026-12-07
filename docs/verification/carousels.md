@@ -48,7 +48,7 @@ wrapping. Rail links remain usable after a drag, and focus stays usable at a
 disabled pager. Deck preview selection does not open an inactive card's link.
 The selected style is restored from the URL. Motion preference and keyboard input
 produce stable card positions rather than spatial animation. Both themes retain
-accessible controls and fit the viewport; floating Manual tools must not prevent
+accessible controls and fit the viewport; page tools must not prevent
 an ordinary pager click. Expected outcomes come from accepted exploration notes,
 not internal carousel state or library calls.
 

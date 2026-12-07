@@ -1,27 +1,37 @@
 # Individual reference pages
 
-**Outcome:** Readers open Button at `/button`, navigate or search for it, and use
-page-bound Controls and Code in the right context rail. Its settings survive tool
-view changes and Reset restores defaults. The legacy `/#button` destination opens
-the dedicated page.
+**Outcome:** Every foundation/component opens on its own route, with the existing
+left index and page-bound Controls/Code rail. Overview retains Purpose and
+Principles. Playground settings and Reset belong to their examples; switching
+Controls/Code preserves settings. Pages without controls state this explicitly.
 
-**Entry points:** `/button`, the manual index, search, and `/#button`.
+**Entry points:** The manual index and search; direct reference URLs; recognized
+legacy root hashes, including `/#color`, `/#input`, and `/#card`. Purpose and
+Principles hashes remain on Overview. Existing dedicated URLs remain valid.
 
-**Prerequisites:** Follow the production launch and browser setup in the feature
-verification index. This public manual needs no account or seeded data.
+**Prerequisites:** Use the production Playwright harness and browser setup in the
+verification index. No account or seeded data is needed.
 
-**Drive:** Run `pnpm exec playwright test e2e/manual-pages.spec.ts --workers=2`.
-Use Tone to select danger, switch to Code and back, and Reset. On mobile, open
-Page tools, operate the same settings, close it and check focus return. Navigate
-to Overview and search for Button. Check its breadcrumb and legacy destination.
+**Drive:** Run `pnpm exec playwright test e2e/manual-pages.spec.ts e2e/manual-index-review.spec.ts e2e/playground.spec.ts e2e/mobile-controls-review.spec.ts --workers=2`.
+Navigate/search between pages and use Back/Forward. Open long references and scroll:
+page tools keep the route's context. Change settings, switch to Code, copy Usage,
+switch back, and Reset. On mobile, open/close page tools and check focus return.
+Open `/morph-surface` and operate the independent example actions.
 
-**Assertions:** The page heading identifies Button, the right rail or dialog is
-named Button tools, settings remain attached to Button, code offers copy actions,
-and navigation/search resolve the dedicated URL. The mobile tools dialog and
-navigation drawer remain separate. No additional icon sidebar is introduced.
+**Assertions:** Each reference has its own heading, breadcrumb and index link.
+Mobile index and page tools use independent drawers. The Code panel provides
+copyable snippets. No floating Manual tools or viewport-selected reference remains.
+MorphSurface preserves reveal geometry, bottom anchoring, identity across views,
+roving tab focus, Escape/outside dismissal, inert closed content and reduced motion.
+Reveal surface, Expanding panel, and Unfold surface remain naming candidates;
+the public API remains MorphSurface.
 
-**Evidence:** Record tested revision or dirty patch, browser projects, command and
-results. Retain traces and screenshots under `test-results/` with the run receipt.
+Component-only screenshots normalize documentation chrome through
+`prepareContentSnapshot`; page-level screenshots and reflow assertions retain the
+actual two-rail layout.
 
-**Cleanup:** The Playwright harness owns and stops its production server. Retain
+**Evidence:** Record baseline/dirty patch, command, projects and results. Keep
+traces and screenshots under `test-results/` with the run receipt.
+
+**Cleanup:** Await the Playwright harness and its owned production server. Keep
 failure artifacts until their disposition is recorded.

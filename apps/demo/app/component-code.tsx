@@ -3,6 +3,11 @@
 import { CardCopyButton } from "@anaphor/system";
 
 const examples: Record<string, { title: string; item: string; code: string }> = {
+  "morph-surface": { title: "Morph surface", item: "morph-surface", code: `import { MorphSurface } from "@/components/ui/morph-surface";
+
+<MorphSurface open={open} onOpenChange={setOpen} title="Preferences">
+  <label><input type="checkbox" />Show description</label>
+</MorphSurface>` },
   toast: { title: "Toast", item: "toast", code: `import { Toaster, toast } from "@/components/ui/toast";
 
 <Toaster toastManager={toast} position="bottom-right" timeout={5000} limit={3} />

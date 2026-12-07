@@ -18,7 +18,7 @@ export function StepTransitionDemo() {
   const current = steps[step]!;
   function go(next: number) { setDirection(next > step ? "forward" : "backward"); setStep(next); }
   return <Section id="step-transition" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Step transition</Text>
+    <Text as="h1" variant="title">Step transition</Text>
     <Text as="p" variant="description" className="mt-3">Move ordered content in the direction of navigation while its container follows the content height.</Text>
     <div className="mt-10"><CatalogExample title="Ordered content" description="Back and Continue stay outside the moving content. Expand an explanation to resize the current step."
       code={'<StepTransition dir="ltr" value={stepId} direction={direction} animate>\n  {content}\n</StepTransition>'}>

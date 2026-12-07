@@ -239,7 +239,7 @@ function ConnectionExample({ interactive = false }: { interactive?: boolean }) {
 
 export function NodeEdgeDemo() {
   return <Section id="node-edge-graphs" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Node-edge graphs</Text>
+    <Text as="h1" variant="title">Node-edge graphs</Text>
     <Text as="p" variant="description" className="mt-3">Connect related objects and show how an update travels between them.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Nodes & connections" description="Surface nodes provide a quiet container. Plain nodes let their content own the surface." code={`<Graph pulseSpeed={120}>
@@ -253,7 +253,7 @@ playback.run(graph.pulse("connection"));
 // Reverse the same connection.
 playback.run(graph.pulse("connection", true));`}><Graph pulseSpeed={120}><ConnectionExample interactive /></Graph></CatalogExample>
       <div>
-        <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+        <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
         <p className="mt-2 text-ui text-muted-foreground">Capture from a source or play the full sequence. Use Controls to adjust pulse speed and looping.</p>
         <p className="mt-2 text-small text-muted-foreground">Scroll horizontally when the graph is wider than the preview.</p>
         <div className="mt-4"><NotebookExample /></div>

@@ -84,7 +84,7 @@ export function ButtonDemo({ standalone = false }: { standalone?: boolean }) {
             <Button nativeButton={true} type="button" variant="solid" tone="danger" size="md" shape="square" iconOnly={false} loading={false}><Trash aria-hidden="true" /><ButtonLabel>Delete item</ButtonLabel></Button>
             <Button nativeButton={true} type="button" variant="solid" tone="accent" size="md" shape="round" iconOnly={true} loading={false} aria-label="Continue"><ArrowRight aria-hidden="true" /></Button>
             <Button nativeButton={true} type="button" variant="outline" tone="neutral" size="md" shape="round" iconOnly={false} loading={false}><ButtonLabel>Round</ButtonLabel></Button>
-            <Button nativeButton={false} render={<Link href="/#card" />} variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false}><ButtonLabel>Explore Card</ButtonLabel></Button>
+            <Button nativeButton={false} render={<Link href="/card" />} variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false}><ButtonLabel>Explore Card</ButtonLabel></Button>
           </div>
         </CatalogExample>
 
@@ -124,7 +124,7 @@ export function ButtonDemo({ standalone = false }: { standalone?: boolean }) {
         </CatalogExample>
 
         <div>
-          <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+          <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
           <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore appearance, states, and press feedback.</p>
           <ButtonPlayground />
         </div>

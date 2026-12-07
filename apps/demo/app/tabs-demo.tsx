@@ -23,7 +23,7 @@ function CollectionTabs({ label, variant = "default", size = "md", orientation =
     </TabsList>
     <div className="min-h-28 min-w-0 flex-1">
       {collections.map(collection => <TabsPanel key={collection.value} value={collection.value}>
-        <Text as="h4" variant="ui" className="font-medium">{collection.title}</Text>
+        <Text as="h3" variant="ui" className="font-medium">{collection.title}</Text>
         <Text as="p" variant="caption" className="mt-2">{collection.description}</Text>
       </TabsPanel>)}
     </div>
@@ -48,14 +48,14 @@ export function TabsDemo() {
   const [disabled, setDisabled] = useState(false);
   const [selected, setSelected] = useState("library");
   return <Section id="tabs" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Tabs</Text>
+    <Text as="h1" variant="title">Tabs</Text>
     <Text as="p" variant="description" className="mt-3">Switch between related views while keeping their shared context in place.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Variants" description="A contained active surface, the same surface lifted by a keyline and soft shadow, or a quieter underline, with the same selection behavior." code={`${exampleCode()}\n\n${exampleCode({ variant: "lifted" })}\n\n${exampleCode({ variant: "line" })}`}>
-        <div className="grid gap-8 lg:grid-cols-2">{(["default", "lifted", "line"] as const).map(value => <div key={value} className="min-w-0 space-y-4"><h4 className="font-sans text-ui font-medium normal-case text-muted-foreground">{{ default: "Default", lifted: "Lifted", line: "Line" }[value]}</h4><CollectionTabs label={`${value} variant`} variant={value} /></div>)}</div>
+        <div className="grid gap-8 lg:grid-cols-2">{(["default", "lifted", "line"] as const).map(value => <div key={value} className="min-w-0 space-y-4"><h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">{{ default: "Default", lifted: "Lifted", line: "Line" }[value]}</h3><CollectionTabs label={`${value} variant`} variant={value} /></div>)}</div>
       </CatalogExample>
       <CatalogExample title="Sizes" description="Small, medium, and large share the same layout and typography tokens." code={['<TabsList size="sm">{/* Tabs */}</TabsList>', '<TabsList size="md">{/* Tabs */}</TabsList>', '<TabsList size="lg">{/* Tabs */}</TabsList>'].join("\n")}>
-        <div className="grid gap-6">{(["sm", "md", "lg"] as const).map((value, index) => <div key={value} className="grid min-w-0 gap-3 sm:grid-cols-[5rem_1fr] sm:items-center"><h4 className="font-sans text-ui font-medium normal-case text-muted-foreground">{["Small", "Medium", "Large"][index]}</h4><Tabs defaultValue="library" className="min-w-0 overflow-x-auto"><TabsList size={value} aria-label={`${value} size`}>{collections.map(collection => <TabsTab key={collection.value} value={collection.value}>{collection.title}</TabsTab>)}</TabsList>{collections.map(collection => <TabsPanel key={collection.value} value={collection.value} className="sr-only">{collection.description}</TabsPanel>)}</Tabs></div>)}</div>
+        <div className="grid gap-6">{(["sm", "md", "lg"] as const).map((value, index) => <div key={value} className="grid min-w-0 gap-3 sm:grid-cols-[5rem_1fr] sm:items-center"><h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">{["Small", "Medium", "Large"][index]}</h3><Tabs defaultValue="library" className="min-w-0 overflow-x-auto"><TabsList size={value} aria-label={`${value} size`}>{collections.map(collection => <TabsTab key={collection.value} value={collection.value}>{collection.title}</TabsTab>)}</TabsList>{collections.map(collection => <TabsPanel key={collection.value} value={collection.value} className="sr-only">{collection.description}</TabsPanel>)}</Tabs></div>)}</div>
       </CatalogExample>
       <CatalogExample title="Orientation & states" description="Stack navigation vertically when space allows. Disabled destinations remain visible and skip keyboard selection." code={exampleCode({ orientation: "vertical", disabled: true })}>
         <CollectionTabs label="Vertical collections" orientation="vertical" disabled />

@@ -1,4 +1,14 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+
+test("references have individual pages and an independent expanding-surface example", async ({ page }) => {
+  for (const [path, title] of [["/color", "Color"], ["/input", "Input"], ["/card", "Card"], ["/morph-surface", "Morph surface"]]) {
+    await page.goto(path!);
+    await expect(page.getByRole("heading", { name: title, exact: true, level: 1 })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Manual location" })).toContainText(title!);
+    await page.screenshot({ path: test.info().outputPath(`${path!.slice(1)}-page.png`) });
+  }
+});
 
 test("Button has a dedicated page with contextual controls and code", async ({ page, isMobile }) => {
   await page.addInitScript(() => {
@@ -32,6 +42,7 @@ test("Button has a dedicated page with contextual controls and code", async ({ p
   } else {
     await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
     await expect(tools).toBeVisible();
+    await expect(page.locator('[data-app-shell] [data-slot="sidebar"]')).toBeHidden();
   }
   await expect(page.getByRole("group", { name: "Primary button example" }).getByRole("button", { name: "Execute" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -53,8 +64,57 @@ test("Button navigation, search, and legacy links reach its page", async ({ page
   await expect(page).toHaveURL(/\/button$/);
   await expect(page.getByRole("heading", { name: "Button", level: 1, exact: true })).toBeVisible();
   const cardLink = page.getByRole("button", { name: "Explore Card", exact: true });
-  await expect(cardLink).toHaveAttribute("href", "/#card");
+  await expect(cardLink).toHaveAttribute("href", "/card");
   await cardLink.click();
-  await expect(page).toHaveURL(/\/#card$/);
-  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\/card$/);
+  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 1 })).toBeVisible();
+});
+
+test("individual reference examples retain a readable heading hierarchy", async ({ page }) => {
+  for (const path of ["/input", "/card", "/button"]) {
+    await page.goto(path);
+    expect((await new AxeBuilder({ page }).include("#content").withRules(["heading-order"]).analyze()).violations).toEqual([]);
+  }
+});
+
+test("every index destination loads its own reference and retains legacy compatibility", async ({ page, isMobile }) => {
+  test.setTimeout(90_000);
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
+  const references = await page.getByRole("navigation", { name: "Manual index" }).getByRole("link").evaluateAll(links => links.map(link => ({ title: link.textContent!.trim(), path: link.getAttribute("href")! })).filter(link => !link.path.startsWith("/#")));
+  for (const { title, path } of references) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: title, level: 1, exact: true })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Manual location" })).toContainText(title);
+    await page.goto(`/#${path.slice(1)}`);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole("heading", { name: title, level: 1, exact: true })).toBeVisible();
+  }
+});
+
+test("route navigation retains history, no-controls context, and overview anchors", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await expect(page.locator("article section[id], article header[id]")).toHaveCount(2);
+  if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
+  await page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Color", exact: true }).click();
+  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  await expect(page.getByText("No controls in this panel.")).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
+  await page.getByRole("button", { name: "Search manual", exact: true }).last().click();
+  await page.getByRole("combobox").fill("Input");
+  await page.getByRole("option", { name: "Input", exact: true }).click();
+  await expect(page).toHaveURL(/\/input$/);
+  await page.locator("#input").getByRole("heading", { name: "Playground", exact: true }).scrollIntoViewIfNeeded();
+  if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
+  await expect(page.getByRole(isMobile ? "dialog" : "complementary", { name: "Input tools" })).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/color$/);
+  await expect(page.getByRole("navigation", { name: "Manual location" })).toContainText("Color");
+  await page.goForward();
+  await expect(page).toHaveURL(/\/input$/);
+  await expect(page.getByRole("heading", { name: "Input", level: 1, exact: true })).toBeVisible();
+  await page.goto("/#principles");
+  await expect(page).toHaveURL(/\/#principles$/);
+  await expect(page.getByRole("navigation", { name: "Manual location" })).toContainText("Overview");
 });

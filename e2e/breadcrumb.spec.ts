@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("breadcrumb paths retain native navigation and caller-owned browsing and focus", async ({ page }) => {
-  await page.goto("/#breadcrumb");
+  await page.goto("/breadcrumb");
   const section = page.locator("#breadcrumb");
   const chapter = section.getByRole("navigation", { name: "Chapter browsing path" });
   const current = chapter.getByRole("button", { name: "1.2.1 Experimental design" });
@@ -19,7 +19,7 @@ test("breadcrumb paths retain native navigation and caller-owned browsing and fo
   await ancestry.getByRole("button", { name: "1.2 Sampling" }).click();
   await expect(section.getByRole("heading", { name: "1.2 Sampling", exact: true }).last()).toBeFocused();
   await expect(ancestry.getByRole("button")).toHaveCount(1);
-  await expect(page).toHaveURL(/#breadcrumb$/);
+  await expect(page).toHaveURL(/\/breadcrumb$/);
   const links = section.getByRole("navigation", { name: "Page path" });
   await links.getByRole("link", { name: "Manual", exact: true }).click();
   await expect(page).toHaveURL(/#purpose$/);
@@ -28,7 +28,7 @@ test("breadcrumb paths retain native navigation and caller-owned browsing and fo
 
 test("breadcrumbs reflow with decorative separators and accessible light and dark targets", async ({ page, isMobile }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#breadcrumb");
+  await page.goto("/breadcrumb");
   const section = page.locator("#breadcrumb");
   for (const dark of [false, true]) {
     await page.locator("html").evaluate((el, value) => el.classList.toggle("dark", value), dark);
@@ -62,9 +62,15 @@ test("breadcrumbs reflow with decorative separators and accessible light and dar
 });
 
 test("long-path source link opens the matching local example", async ({ page }) => {
-  await page.goto("/#breadcrumb");
+  await page.goto("/breadcrumb");
   const path = page.getByRole("navigation", { name: "Research path" });
   await path.getByRole("link", { name: "Interdisciplinary research methodology and experimental design", exact: true }).click();
   await expect(page).toHaveURL(/#breadcrumb-research-source$/);
+  await expect(page.locator("#breadcrumb-research-source").getByRole("heading", { name: "Interdisciplinary research methodology and experimental design", exact: true })).toBeVisible();
+});
+
+test("legacy source links open the matching reference subsection", async ({ page }) => {
+  await page.goto("/#breadcrumb-research-source");
+  await expect(page).toHaveURL(/\/breadcrumb#breadcrumb-research-source$/);
   await expect(page.locator("#breadcrumb-research-source").getByRole("heading", { name: "Interdisciplinary research methodology and experimental design", exact: true })).toBeVisible();
 });

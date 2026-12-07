@@ -1,4 +1,3 @@
-import { selectControl } from "./playground-select";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -6,57 +5,9 @@ declare global {
   interface Window { anaphorThemeReveal?: Animation }
 }
 
-test("the bar persists, controls follow sections, and settings survive view changes", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  const tools = page.getByRole("group", { name: "Manual tools" });
-  await expect(tools).toBeVisible();
-  await expect(tools.getByRole("tab", { name: "Component controls unavailable" })).toBeDisabled();
-  await page.locator("#card").evaluate(element => element.scrollIntoView());
-  await tools.getByRole("tab", { name: "Open Card controls" }).click();
-  await selectControl(page, "Variant", "showcase");
-  await page.getByRole("checkbox", { name: "Description", exact: true }).uncheck();
-  await tools.getByRole("tab", { name: "Code", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Card code" })).toBeVisible();
-  await tools.getByRole("tab", { name: "Open Card controls" }).click();
-  await expect(page.getByRole("button", { name: "Variant", exact: true })).toHaveText("showcase");
-  await expect(page.getByRole("checkbox", { name: "Description", exact: true })).not.toBeChecked();
-  await page.getByRole("region", { name: "Card controls" }).focus();
-  await page.locator("#input").evaluate(element => element.scrollIntoView());
-  await expect(page.getByRole("region", { name: "Input controls" })).toBeVisible();
-  await page.locator("#purpose").evaluate(element => element.scrollIntoView());
-  await expect(tools).toBeVisible();
-  await expect(tools.getByRole("tab", { name: "Component controls unavailable" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Close controls" })).toHaveCount(0);
-});
-
-test("code fits narrow screens, scrolls long lines, and has accessible copy actions", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#card");
-  await page.getByRole("tab", { name: "Code", exact: true }).click();
-  for (const width of [320, 375, 768]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.locator("#card").evaluate(element => element.scrollIntoView());
-    await expect(page.getByRole("heading", { name: "Card code" })).toBeVisible();
-    const surface = page.locator('[data-slot="morph-surface"]');
-    const gutter = width < 640 ? 24 : width < 768 ? 48 : 16;
-    const box = (await surface.boundingBox())!;
-    expect(box.width).toBe(Math.min(560, width - gutter * 2));
-    expect(box.x + box.width).toBe(width - gutter);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.getByRole("button", { name: "Copy Install" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Copy Usage" })).toBeVisible();
-  }
-  await page.setViewportSize({ width: 320, height: 800 });
-  const install = page.getByLabel("Install", { exact: true });
-  expect(await install.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
-  expect((await new AxeBuilder({ page }).include('[data-slot="morph-surface"]').analyze()).violations).toEqual([]);
-  await page.screenshot({ path: `test-results/morph-code-${test.info().project.name}.png` });
-});
-
 test("Escape restores bar focus and outside presses leave focus with their target", async ({ page }) => {
-  await page.goto("/#card");
-  const trigger = page.getByRole("tab", { name: "Open Card controls" });
+  await page.goto("/morph-surface");
+  const trigger = page.getByRole("tab", { name: "Example controls" });
   await trigger.focus();
   await trigger.press("Enter");
   await expect(trigger).toBeFocused();
@@ -66,7 +17,7 @@ test("Escape restores bar focus and outside presses leave focus with their targe
   await trigger.click();
   await page.locator('[data-slot="workspace-top-bar"]').first().click({ position: { x: 8, y: 8 } });
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("group", { name: "Manual tools" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Surface actions" })).toBeVisible();
 });
 
 test("theme follows the system, persists across routes and reloads, and respects reduced motion", async ({ page }) => {
@@ -78,7 +29,7 @@ test("theme follows the system, persists across routes and reloads, and respects
   await expect(page.locator("html")).not.toHaveAttribute("data-theme-transition");
   await page.goto("/foundations");
   await expect(page.locator("html")).not.toHaveClass(/dark/);
-  await expect(page.getByRole("group", { name: "Manual tools" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Token reference", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -113,9 +64,9 @@ test("radial reveal starts at the toggle and releases after completion", async (
 
 test("one shell grows from the icon bar and keeps its bottom edge anchored", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#card");
+  await page.goto("/morph-surface");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
-  await expect(page.getByRole("tab", { name: "Open Card controls" })).toBeEnabled();
+  await expect(page.getByRole("tab", { name: "Example controls" })).toBeEnabled();
   const surface = page.locator('[data-slot="morph-surface"]');
   const samples = await surface.evaluate(element => new Promise<{ height: number; bottom: number }[]>(resolve => {
     const frames: { height: number; bottom: number }[] = [];
@@ -139,10 +90,10 @@ test("one shell grows from the icon bar and keeps its bottom edge anchored", asy
   expect(last.height).toBeGreaterThan(first.height + 40);
   expect(samples.some(frame => frame.height > first.height + 2 && frame.height < last.height - 2)).toBe(true);
   expect(samples.every(frame => Math.abs(frame.bottom - first.bottom) < 1)).toBe(true);
-  await page.getByRole("tab", { name: "Code", exact: true }).click();
+  await page.getByRole("tab", { name: "Example code", exact: true }).click();
   await expect(surface).toHaveAttribute("data-continuity-check", "original");
   await page.getByRole("button", { name: "Close controls" }).click();
-  const dock = page.getByRole("group", { name: "Manual tools" });
+  const dock = page.getByRole("group", { name: "Surface actions" });
   await expect.poll(async () => (await surface.boundingBox())!.width).toBeCloseTo((await dock.boundingBox())!.width + 12, 1);
   const closed = (await surface.boundingBox())!;
   expect(closed.y + closed.height).toBeCloseTo(first.bottom, 1);
@@ -161,10 +112,10 @@ test("theme switching works without View Transitions", async ({ page }) => {
 });
 
 test("surface tabs use roving keyboard focus and connect to their panels", async ({ page }) => {
-  await page.goto("/#card");
-  const tabs = page.getByRole("tablist", { name: "Component tools" });
-  const controls = tabs.getByRole("tab", { name: "Open Card controls" });
-  const code = tabs.getByRole("tab", { name: "Code", exact: true });
+  await page.goto("/morph-surface");
+  const tabs = page.getByRole("tablist", { name: "Surface views" });
+  const controls = tabs.getByRole("tab", { name: "Example controls" });
+  const code = tabs.getByRole("tab", { name: "Example code", exact: true });
   await controls.focus();
   await controls.press("ArrowRight");
   await expect(code).toBeFocused();
@@ -172,13 +123,13 @@ test("surface tabs use roving keyboard focus and connect to their panels", async
   await code.press("Enter");
   await expect(code).toBeFocused();
   await expect(code).toHaveAttribute("aria-selected", "true");
-  const panel = page.getByRole("tabpanel", { name: "Code", exact: true });
+  const panel = page.getByRole("tabpanel", { name: "Example code", exact: true });
   await expect(panel).toBeVisible();
   await expect(code).toHaveAttribute("aria-controls", (await panel.getAttribute("id"))!);
   await expect(page.locator('[data-slot="morph-surface"]')).toHaveCSS("transition-property", "none");
   await expect(tabs.locator('[data-slot="tabs-indicator"]')).toHaveCSS("transition-duration", "0s");
   await code.press("Tab");
-  await expect.poll(() => page.getByRole("region", { name: "Card code" }).evaluate(element => element.contains(document.activeElement))).toBe(true);
+  await expect.poll(() => page.getByRole("region", { name: "Surface code" }).evaluate(element => element.contains(document.activeElement))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(code).toBeFocused();
   await expect(code).toHaveAttribute("aria-selected", "false");
@@ -279,10 +230,10 @@ test("theme snapshots stay clipped through the animation handoffs in both direct
 test("icon tabs fade on hover and move the shared selection highlight", async ({ page, isMobile }) => {
   test.skip(isMobile, "Hover feedback only applies to a fine pointer.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#card");
-  const tabs = page.getByRole("tablist", { name: "Component tools" });
-  const controls = tabs.getByRole("tab", { name: "Open Card controls" });
-  const code = tabs.getByRole("tab", { name: "Code", exact: true });
+  await page.goto("/morph-surface");
+  const tabs = page.getByRole("tablist", { name: "Surface views" });
+  const controls = tabs.getByRole("tab", { name: "Example controls" });
+  const code = tabs.getByRole("tab", { name: "Example code", exact: true });
   await controls.hover();
   await expect(controls).toHaveCSS("transition-duration", "0.15s");
   await expect(controls).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -325,4 +276,31 @@ test("Anaphor control menus select by keyboard and Escape closes one layer at a 
     await expect(tools).toBeVisible();
     await expect(variant).toBeFocused();
   }
+});
+
+test("standalone surface code fits narrow screens and keeps copy actions accessible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/morph-surface");
+  await page.getByRole("tab", { name: "Example code", exact: true }).click();
+  const surface = page.locator('[data-slot="morph-surface"]');
+  for (const width of [320, 375, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(page.getByRole("heading", { name: "Surface code", exact: true })).toBeVisible();
+    const gutter = width < 640 ? 24 : width < 768 ? 48 : 16;
+    const box = (await surface.boundingBox())!;
+    expect(box.width).toBe(Math.min(560, width - gutter * 2));
+    expect(box.x + box.width).toBe(width - gutter);
+    if (width < 768) {
+      const barHeight = (await page.getByRole("contentinfo", { name: "Manual utilities" }).boundingBox())?.height ?? 0;
+      expect(box.height).toBeLessThanOrEqual(321);
+      expect(box.y + box.height).toBeCloseTo(800 - gutter - barHeight, 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(surface.getByRole("button", { name: "Copy Install" })).toBeVisible();
+    await expect(surface.getByRole("button", { name: "Copy Usage" })).toBeVisible();
+  }
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await surface.getByLabel("Install", { exact: true }).evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).include('[data-slot="morph-surface"]').analyze()).violations).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath("morph-surface-code.png") });
 });

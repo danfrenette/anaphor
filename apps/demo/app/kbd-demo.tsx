@@ -34,7 +34,7 @@ export function KbdDemo() {
   <Kbd>${modifier}</Kbd><Kbd>K</Kbd>
 </KbdGroup>`;
   return <Section id="kbd" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Kbd</Text>
+    <Text as="h1" variant="title">Kbd</Text>
     <Text as="p" variant="description" className="mt-3">Shows the keys behind an action without owning the shortcut.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Keys" description="Letters, named keys, and modifier symbols share the same keycap." code={'<Kbd>K</Kbd>\n<Kbd>Esc</Kbd>\n<Kbd>Enter</Kbd>\n<Kbd aria-label="Command">⌘</Kbd>\n<Kbd aria-label="Shift">⇧</Kbd>'}>
@@ -46,12 +46,12 @@ export function KbdDemo() {
       <CatalogExample title="Combinations" description="Press a chord together. Follow a sequence one key at a time." code={combinationsCode}>
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="grid content-start gap-3">
-            <h4 className="font-sans text-ui font-medium normal-case text-muted-foreground">Chord</h4>
+            <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Chord</h3>
             <div className="flex flex-wrap items-center gap-3"><KbdGroup aria-label="Command K"><Kbd>⌘</Kbd><Kbd>K</Kbd></KbdGroup><span className="text-small text-muted-foreground">or</span><KbdGroup aria-label="Control K"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></KbdGroup></div>
             <p className="text-small text-muted-foreground">Hold the modifier and press K.</p>
           </div>
           <div className="grid content-start gap-3">
-            <h4 className="font-sans text-ui font-medium normal-case text-muted-foreground">Sequence</h4>
+            <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Sequence</h3>
             <KbdGroup aria-label="G then A"><Kbd>G</Kbd><span aria-hidden="true" className="px-1 font-sans text-small text-muted-foreground">then</span><Kbd>A</Kbd></KbdGroup>
             <p className="text-small text-muted-foreground">Press G, release it, then press A.</p>
           </div>

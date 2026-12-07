@@ -1,7 +1,8 @@
+import { openPageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 
 test("table exploration preserves selection across pages and configures columns", async ({ page }) => {
-  await page.goto("/#data-table");
+  await page.goto("/data-table");
   await page.getByRole("tab", { name: "Advanced", exact: true }).click();
   const section = page.getByRole("group", { name: "Data table preview", exact: true });
   const search = section.getByRole("searchbox", { name: "Search projects" });
@@ -30,7 +31,7 @@ test("table exploration preserves selection across pages and configures columns"
 });
 
 test("table catalog compares treatments and density with accessible inline code", async ({ page }) => {
-  await page.goto("/#data-table");
+  await page.goto("/data-table");
   await page.getByRole("tab", { name: "Advanced", exact: true }).click();
   const section = page.locator("#data-table");
   for (const theme of ["light", "dark"]) {
@@ -66,7 +67,7 @@ test("table catalog compares treatments and density with accessible inline code"
 });
 
 test("inset card hover follows the row bounds and radius", async ({ page }) => {
-  await page.goto("/#data-table");
+  await page.goto("/data-table");
   await page.getByRole("tab", { name: "Advanced", exact: true }).click();
   const section = page.locator("#data-table");
   await section.getByRole("button", { name: "Full grid", exact: true }).click();
@@ -86,7 +87,7 @@ test("inset card hover follows the row bounds and radius", async ({ page }) => {
 });
 
 test("table states and filter reset preserve layout", async ({ page }) => {
-  await page.goto("/#data-table");
+  await page.goto("/data-table");
   await page.getByRole("tab", { name: "Advanced", exact: true }).click();
   const section = page.locator("#data-table");
   const preview = section.getByRole("group", { name: "Data table preview", exact: true });
@@ -97,7 +98,7 @@ test("table states and filter reset preserve layout", async ({ page }) => {
   const searchAfter = await search.boundingBox();
   expect(searchAfter?.width).toBe(searchBefore?.width);
   await section.getByRole("button", { name: "Clear search", exact: true }).click();
-  await page.getByRole("tab", { name: "Open Data table controls", exact: true }).click();
+  await openPageTools(page);
   const choose = async (label: string, option: string) => {
     await page.getByRole("button", { name: label, exact: true }).click();
     await page.getByRole("menuitemradio", { name: option, exact: true }).click();

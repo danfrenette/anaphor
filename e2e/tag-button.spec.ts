@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("tag actions work by keyboard and pointer with retained focus", async ({ page }) => {
-  await page.goto("/#tag-button");
+  await page.goto("/tag-button");
   const section = page.locator("#tag-button");
   const research = section.getByRole("button", { name: "Remove Research", exact: true });
   await research.focus();
@@ -22,7 +22,7 @@ test("tag actions work by keyboard and pointer with retained focus", async ({ pa
 
 test("tag pills wrap long labels in both themes and preserve touch targets and reduced motion", async ({ page, isMobile }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#tag-button");
+  await page.goto("/tag-button");
   const section = page.locator("#tag-button");
   const longTag = section.getByRole("button", { name: "Add interdisciplinaryresearchmethodologyandexperimentaldesign" });
   for (const dark of [false, true]) {

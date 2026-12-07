@@ -3,12 +3,11 @@
 import {
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbCurrent, BreadcrumbSeparator,
   CommandPalette,
+  ContentSections,
   Kbd,
   KbdGroup,
   Text,
   useShortcut,
-  ContentSections,
-  useContentSections,
   BottomBar,
   BottomBarAction,
   BottomBarGroup,
@@ -58,7 +57,6 @@ export function useSidebarPlacement() {
 
 function DemoSidebar({ onSearch }: { onSearch: () => void }) {
   const pathname = usePathname();
-  const { activeId } = useContentSections();
   const { setMobileOpen } = useSidebar();
   const closeMobile = () => setMobileOpen(false, true);
 
@@ -83,7 +81,7 @@ function DemoSidebar({ onSearch }: { onSearch: () => void }) {
               <SidebarMenu>
                 {group.items.map(({ id, label, href }) => (
                   <SidebarMenuItem key={id}>
-                    <SidebarMenuButton className="min-h-8 text-reading data-active:font-medium" isActive={pathname === "/" ? id === (activeId === "principles" ? "purpose" : activeId) : pathname === href} render={<Link href={href} onNavigate={closeMobile} />}>
+                    <SidebarMenuButton className="min-h-8 text-reading data-active:font-medium" isActive={pathname === "/" ? id === "purpose" : pathname === href} render={<Link href={href} onNavigate={closeMobile} />}>
                       <span>{label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -109,11 +107,7 @@ function ManualPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
 function ManualBreadcrumb() {
   const pathname = usePathname();
-  const { activeId } = useContentSections();
-  const current = pathname === "/"
-    ? groups.flatMap(group => group.items.map(item => ({ group: group.label || "Manual", label: item.label, id: item.id, href: item.href }))).find(({ id }) => id === (activeId === "principles" ? "purpose" : activeId))
-      ?? { group: "Manual", label: "Overview" }
-    : groups.flatMap(group => group.items.map(item => ({ group: group.label || "Manual", label: item.label, href: item.href }))).find(({ href }) => href === pathname);
+  const current = groups.flatMap(group => group.items.map(item => ({ group: group.label || "Manual", label: item.label, href: item.href }))).find(({ href }) => href === (pathname === "/" ? "/#purpose" : pathname));
   const group = current?.group ?? "Manual";
   const label = current?.label ?? "Overview";
 
@@ -153,7 +147,13 @@ export function DemoShell({ children }: { children: ReactNode }) {
       scrollContainerRef.current?.scrollTo(0, 0);
       return;
     }
-    const redirect = () => { if (location.hash === "#button") location.replace("/button"); };
+    const redirect = () => {
+      const page = groups.flatMap(group => group.items).find(item => item.id === location.hash.slice(1));
+      const destination = location.hash === "#breadcrumb-research-source"
+        ? "/breadcrumb#breadcrumb-research-source"
+        : page && page.id !== "purpose" ? page.href : undefined;
+      if (destination) location.replace(destination);
+    };
     redirect();
     window.addEventListener("hashchange", redirect);
     return () => window.removeEventListener("hashchange", redirect);
@@ -164,8 +164,8 @@ export function DemoShell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarPlacementContext value={{ placement: sidebarSide, setPlacement: setSidebarSide }}>
-      <ContentSections defaultScope enabled={pathname === "/"} scrollContainerRef={scrollContainerRef} className="contents [--anaphor-section-offset:calc(var(--spacing)*8)]">
-        <Tabs defaultValue="manual" className="contents">
+        <ContentSections enabled={false} className="contents">
+      <Tabs defaultValue="manual" className="contents">
           <WorkspaceShell ref={shellRef} data-app-shell="">
             <SidebarProvider mode="uncontrolled" defaultOpen={true} shortcut="b" resizable={false} side={sidebarSide} layout="workspace">
               <a href="#content" className="fixed start-3 top-3 z-[var(--anaphor-z-a11y)] -translate-y-[200%] bg-foreground px-3 py-2 text-ui text-background focus-visible:translate-y-0">Skip to content</a>

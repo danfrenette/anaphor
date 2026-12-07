@@ -38,7 +38,7 @@ export function ToastDemo() {
   }
 
   return <Section id="toast" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Toast</Text>
+    <Text as="h1" variant="title">Toast</Text>
     <Text as="p" variant="description" className="mt-3">Brief feedback that keeps the task in view. Notifications stack at the edge; hover or focus expands the stack and pauses dismissal.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Save a note" description="A simulated save updates one notification from loading to success or error. Errors remain until dismissed." code={`await toast.promise(saveNote(), {

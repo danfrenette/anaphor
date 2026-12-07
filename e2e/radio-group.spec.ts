@@ -1,8 +1,9 @@
+import { openPageTools, closePageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("notification frequency supports labels, arrows, and native form submission", async ({ page }) => {
-  await page.goto("/#radio-group");
+  await page.goto("/radio-group");
   const form = page.getByRole("form", { name: "Notification preferences" });
   const group = form.getByRole("radiogroup", { name: "Notification frequency" });
   const daily = group.getByRole("radio", { name: "Daily digest" });
@@ -19,7 +20,7 @@ test("notification frequency supports labels, arrows, and native form submission
 });
 
 test("required choices show feedback on submit and clear it on selection", async ({ page }) => {
-  await page.goto("/#radio-group");
+  await page.goto("/radio-group");
   const form = page.getByRole("form", { name: "Required notification preference" });
   const group = form.getByRole("radiogroup", { name: "Choose a frequency" });
   await expect(form.getByText("Choose a notification frequency.")).toBeHidden();
@@ -35,7 +36,7 @@ test("required choices show feedback on submit and clear it on selection", async
 });
 
 test("disabled choices are skipped and read-only selection stays fixed", async ({ page }) => {
-  await page.goto("/#radio-group");
+  await page.goto("/radio-group");
   const available = page.getByRole("radiogroup", { name: "Digest availability" });
   await available.getByRole("radio", { name: "Daily digest" }).focus();
   await page.keyboard.press("Shift+Tab");
@@ -56,21 +57,24 @@ test("disabled choices are skipped and read-only selection stays fixed", async (
 
 test("controls reset the controlled frequency and state", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#radio-group");
+  await page.goto("/radio-group");
   const form = page.getByRole("form", { name: "Notification preferences" });
   await form.getByText("Weekly digest", { exact: true }).click();
-  await page.getByRole("tab", { name: "Open Radio group controls" }).click();
+  await openPageTools(page);
   await page.getByRole("checkbox", { name: "Invalid", exact: true }).check();
+  await closePageTools(page);
   await expect(form.getByRole("radiogroup")).toHaveAttribute("aria-invalid", "true");
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls" }).click();
+  await closePageTools(page);
   await expect(form.getByRole("radio", { name: "Daily digest" })).toBeChecked();
   await expect(form.getByRole("radiogroup")).not.toHaveAttribute("aria-invalid", "true");
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
 });
 
 test("radio appearance, focus, themes and narrow reflow remain accessible", async ({ page }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#radio-group");
+  await page.goto("/radio-group");
   const form = page.getByRole("form", { name: "Notification preferences" });
   const daily = form.getByRole("radio", { name: "Daily digest" });
   for (const theme of ["light", "dark"]) {
@@ -108,7 +112,7 @@ test("radio appearance, focus, themes and narrow reflow remain accessible", asyn
 });
 
 test("the control and label gap provide a 44px target without enlarging the circle", async ({ page, isMobile }) => {
-  await page.goto("/#radio-group");
+  await page.goto("/radio-group");
   const form = page.getByRole("form", { name: "Notification preferences" });
   const every = form.getByRole("radio", { name: "Every update" });
   await every.scrollIntoViewIfNeeded();
@@ -140,7 +144,7 @@ test("the control and label gap provide a 44px target without enlarging the circ
 
 
 test("catalog code and option label colors follow state without changing group headings", async ({ page }) => {
-  await page.goto("/#radio-group");
+  await page.goto("/radio-group");
   const section = page.locator("#radio-group");
   for (const name of ["States", "With supporting text", "Required choice", "Unavailable option", "Playground"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();

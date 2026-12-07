@@ -1,8 +1,9 @@
+import { openPageTools, closePageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("required choice can be selected without showing premature errors", async ({ page }) => {
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const checkbox = page.getByRole("checkbox", { name: "I agree to the example terms" });
   await checkbox.check();
   await expect(checkbox).toBeChecked();
@@ -12,7 +13,7 @@ test("required choice can be selected without showing premature errors", async (
 });
 
 test("mixed selection becomes checked and follows individual choices", async ({ page }) => {
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const all = page.getByRole("checkbox", { name: "Select all" });
   await expect(all).toHaveAttribute("aria-checked", "mixed");
   await all.press("Space");
@@ -28,7 +29,7 @@ test("mixed selection becomes checked and follows individual choices", async ({ 
 });
 
 test("related choices can be painted in either direction and still work by keyboard", async ({ page }) => {
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const product = page.getByRole("checkbox", { name: "Product updates" });
   const design = page.getByRole("checkbox", { name: "Design notes" });
   const community = page.getByRole("checkbox", { name: "Community events" });
@@ -58,7 +59,7 @@ test("related choices can be painted in either direction and still work by keybo
 
 test("touch taps select individual choices without taking over scrolling", async ({ page, isMobile }) => {
   test.skip(!isMobile);
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const design = page.getByRole("checkbox", { name: "Design notes" });
   await design.scrollIntoViewIfNeeded();
   const box = (await design.boundingBox())!;
@@ -70,15 +71,18 @@ test("touch taps select individual choices without taking over scrolling", async
 
 test("checkbox controls reset and both themes are accessible", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#checkbox");
-  await page.getByRole("tab", { name: "Open Checkbox controls" }).click();
+  await page.goto("/checkbox");
+  await openPageTools(page);
   const checkbox = page.getByRole("checkbox", { name: "Keep me updated" });
   const panel = page.getByRole("checkbox", { name: "Indeterminate", exact: true });
   await panel.check();
+  await closePageTools(page);
   await expect(checkbox).toHaveAttribute("aria-checked", "mixed");
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls" }).click();
+  await closePageTools(page);
   await expect(checkbox).not.toBeChecked();
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   for (const dark of [false, true]) {
     await page.locator("html").evaluate((element, value) => element.classList.toggle("dark", value), dark);
     const accessibility = await new AxeBuilder({ page }).include("#checkbox").withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
@@ -89,7 +93,7 @@ test("checkbox controls reset and both themes are accessible", async ({ page }) 
 
 test("selection is immediate and fixed-size for pointer, keyboard, and reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const checkbox = page.getByRole("checkbox", { name: "Keep me updated" });
   await checkbox.scrollIntoViewIfNeeded();
   await checkbox.check();
@@ -109,7 +113,7 @@ test("selection is immediate and fixed-size for pointer, keyboard, and reduced m
 });
 
 test("the gap between checkbox and label is clickable", async ({ page }) => {
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const checkbox = page.getByRole("checkbox", { name: "Keep me updated" });
   await checkbox.scrollIntoViewIfNeeded();
   const box = (await checkbox.boundingBox())!;
@@ -118,7 +122,7 @@ test("the gap between checkbox and label is clickable", async ({ page }) => {
 });
 
 test("checkbox has a 44px hit area without changing its visual size", async ({ page }) => {
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const checkbox = page.getByRole("checkbox", { name: "Keep me updated" });
   await checkbox.scrollIntoViewIfNeeded();
   await page.evaluate(() => document.fonts.ready);
@@ -143,7 +147,7 @@ test("checkbox has a 44px hit area without changing its visual size", async ({ p
 
 test("checkbox marks and boundaries meet non-text contrast in both themes", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   for (const theme of ["light", "dark"]) {
     await page.locator("html").evaluate((element, dark) => element.classList.toggle("dark", dark), theme === "dark");
     const states = page.getByRole("group", { name: "Checkbox states" });
@@ -179,7 +183,7 @@ test("checkbox marks and boundaries meet non-text contrast in both themes", asyn
 
 
 test("checkbox catalog groups examples and exposes keyboard-accessible code", async ({ page }) => {
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const section = page.locator("#checkbox");
   for (const name of ["States", "Supporting text", "Related choices", "Required choice", "Playground"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -203,12 +207,14 @@ test("checkbox catalog groups examples and exposes keyboard-accessible code", as
 
 
 test("checkbox label colors follow selection and availability in both themes", async ({ page }) => {
-  await page.goto("/#checkbox");
+  await page.goto("/checkbox");
   const states = page.getByRole("group", { name: "Checkbox states" });
   const labelColor = (name: string) => states.getByText(name, { exact: true }).evaluate(el => getComputedStyle(el).color);
   for (const theme of ["light", "dark"] as const) {
     const themeButton = page.getByRole("button", { name: `Switch to ${theme} theme` });
     if (await themeButton.count()) await themeButton.click();
+    await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme-transition");
     const unchecked = await labelColor("Unchecked");
     const checked = await labelColor("Checked");
     const disabled = await labelColor("Unavailable");

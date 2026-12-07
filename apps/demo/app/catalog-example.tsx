@@ -6,7 +6,7 @@ export const catalogIconButtonClassName = "size-9 min-h-9 shrink-0 rounded-md ho
 
 export function CatalogExample({ title, description, code, children, framed = true }: { title: string; description?: string; code: string; children: ReactNode; framed?: boolean }) {
   return <section aria-label={title}>
-    <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">{title}</h3>
+    <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">{title}</h2>
     {description && <p className="mt-2 text-ui text-muted-foreground">{description}</p>}
     <div className={framed ? "mt-4 min-w-0 rounded-md border border-border bg-background" : "mt-4 min-w-0"}>
       <div className={framed ? "p-4 sm:p-6" : ""}>{children}</div>

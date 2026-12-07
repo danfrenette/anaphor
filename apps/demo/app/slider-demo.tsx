@@ -11,7 +11,7 @@ export function SliderDemo() {
   const [step, setStep] = useState<"5" | "10" | "20">("10");
   const [value, setValue] = useState(50);
   return <Section id="slider" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Slider</Text>
+    <Text as="h1" variant="title">Slider</Text>
     <Text as="p" variant="description" className="mt-3">Compare standard dragging with magnetic notches.</Text>
     <PlaygroundControls sectionId="slider" title="Slider" onReset={() => { setSnap("magnetic"); setThreshold(0.6); setStep("10"); setValue(50); }}>
       <div className="grid grid-cols-2 gap-4">
@@ -22,7 +22,7 @@ export function SliderDemo() {
       </div>
     </PlaygroundControls>
     <div className="mt-10">
-      <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+      <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
       <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore snapping, step size, and stickiness.</p>
       <div className="mt-4 rounded-md border border-border bg-background p-6" role="group" aria-label="Slider preview">
         <div className="grid max-w-96 gap-4">

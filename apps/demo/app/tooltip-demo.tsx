@@ -90,7 +90,7 @@ export function TooltipDemo() {
         {example === "Group" && <Range label="Instant window" value={settings.timeout} min={100} max={1000} step={100} unit="ms" onChange={timeout => setSettings(s => ({ ...s, timeout }))} />}
       </div>
     </PlaygroundControls>
-    <Text as="h2" variant="title">Tooltip</Text>
+    <Text as="h1" variant="title">Tooltip</Text>
     <Text as="p" variant="description" className="mt-3">A little context on hover or keyboard focus.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Single tooltip" description="A brief hint that follows the action’s current state." code={tooltipCode("Single")}>

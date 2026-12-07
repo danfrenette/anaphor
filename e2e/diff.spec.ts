@@ -1,9 +1,11 @@
+import { closePageTools, openPageTools, pageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("diff reading controls, excerpts, file states and theme remain usable", async ({ page }, testInfo) => {
+  if (testInfo.project.name === "desktop-chromium") await page.setViewportSize({ width: 1600, height: 900 });
   await page.addInitScript(() => localStorage.setItem("anaphor-theme", "light"));
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const section = page.locator("#diff");
   await section.scrollIntoViewIfNeeded();
   const full = section.getByRole("region", { name: "Diff playground", exact: true }).first();
@@ -39,12 +41,12 @@ test("diff reading controls, excerpts, file states and theme remain usable", asy
   await full.getByRole("button", { name: "Expand src/articles/reading-position.ts" }).focus();
   await page.keyboard.press("Enter");
   await expect(full.getByRole("region", { name: "Code changes: Diff playground" })).toBeVisible();
-  await page.getByRole("tab", { name: "Open Diff controls", exact: true }).click();
-  await page.getByRole("region", { name: "Diff controls", exact: true }).getByRole("button", { name: "Context", exact: true }).click();
+  await openPageTools(page);
+  await pageTools(page, "Diff").getByRole("button", { name: "Context", exact: true }).click();
   await page.getByRole("menuitemradio", { name: "expanded", exact: true }).click();
   await page.getByRole("button", { name: "Height", exact: true }).click();
   await page.getByRole("menuitemradio", { name: "Bounded", exact: true }).click();
-  await page.getByRole("button", { name: "Close controls", exact: true }).click();
+  await closePageTools(page);
   await expect(full.locator("diffs-container").getByText("export type ReadingPosition = {", { exact: false }).first()).toBeVisible();
   await section.getByRole("button", { name: "Locate the guard" }).click();
   await expect(section.locator("[data-line][data-selected-line]")).toHaveCount(1);
@@ -74,7 +76,7 @@ test("diff reading controls, excerpts, file states and theme remain usable", asy
 
 for (const key of ["Enter", "Space"]) {
   test(`unchanged context expands from the keyboard with ${key}`, async ({ page }) => {
-    await page.goto("/#diff");
+    await page.goto("/diff");
     const full = page.getByRole("region", { name: "Diff playground", exact: true });
     const lines = full.locator("[data-line]");
     await expect(lines.first()).toBeVisible();
@@ -88,7 +90,7 @@ for (const key of ["Enter", "Space"]) {
 }
 
 test("authored notes disclose inline and popover explanations without duplicating external reveals", async ({ page }) => {
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Annotated navigation", exact: true });
   const note = diff.getByRole("button", { name: "1. Guard missing sections", exact: true });
   await expect(note).toHaveAttribute("aria-expanded", "false");
@@ -102,7 +104,7 @@ test("authored notes disclose inline and popover explanations without duplicatin
 });
 
 test("external notes open hidden context and reveal only inside the bounded diff", async ({ page }) => {
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Annotated navigation", exact: true });
   await diff.getByRole("button", { name: "Collapse src/articles/reading-position.ts", exact: true }).click();
   const external = page.getByRole("button", { name: "Locate 3: Keep the existing label", exact: true });
@@ -127,7 +129,7 @@ test("external notes open hidden context and reveal only inside the bounded diff
 });
 
 test("unchanged excerpts preserve original numbering and expand surrounding context", async ({ page }) => {
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Unchanged label contract", exact: true });
   await expect(diff.getByText("Unchanged file · Excerpts with expandable context.")).toBeVisible();
   await expect(diff.locator('[data-line="8"]')).toContainText("export function sectionLabel");
@@ -141,7 +143,7 @@ test("unchanged excerpts preserve original numbering and expand surrounding cont
 test("annotation focus, failure recovery, themes and zoom remain usable", async ({ page }, testInfo) => {
   await page.addInitScript(() => localStorage.setItem("anaphor-theme", "light"));
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Annotated navigation", exact: true });
   await page.getByRole("button", { name: "Locate 1: Guard missing sections", exact: true }).click();
   await expect(diff.locator('[data-line][data-selected-line]')).not.toHaveCount(0);
@@ -183,7 +185,8 @@ test("annotation focus, failure recovery, themes and zoom remain usable", async 
 
 test("before-side authored emphasis does not select the adjacent after-side code", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Two columns require a desktop surface.");
-  await page.goto("/#diff");
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Annotated navigation", exact: true });
   await expect(diff.locator('[data-diff-type="split"]')).toBeVisible();
   await page.getByRole("button", { name: "Locate 4: Replace implicit wrapping", exact: true }).click();
@@ -193,7 +196,7 @@ test("before-side authored emphasis does not select the adjacent after-side code
 
 test("unified authored ranges exclude interleaved changes from the other side", async ({ page }) => {
   await page.setViewportSize({ width: 500, height: 800 });
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Annotated navigation", exact: true });
   await page.getByRole("button", { name: "Locate 1: Guard missing sections", exact: true }).click();
   await expect(diff.locator('[data-diff-type="single"]')).toBeVisible();
@@ -202,7 +205,7 @@ test("unified authored ranges exclude interleaved changes from the other side", 
 });
 
 test("an unavailable authored target clears unrelated legacy emphasis without revealing it", async ({ page }) => {
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Navigation guard excerpt", exact: true });
   await page.getByRole("button", { name: "Locate the guard", exact: true }).click();
   await expect(diff.locator('[data-line][data-selected-line]')).toHaveCount(1);
@@ -223,7 +226,7 @@ test("an unavailable authored target clears unrelated legacy emphasis without re
 });
 
 test("unavailable explanations stay separate and emphasis preserves reading position", async ({ page }) => {
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Annotated navigation", exact: true });
   const code = diff.getByRole("region", { name: "Code changes: Annotated navigation", exact: true });
   await expect(page.getByRole("list", { name: "Change explanations" }).getByRole("button")).toHaveCount(4);
@@ -242,7 +245,7 @@ test("unavailable explanations stay separate and emphasis preserves reading posi
 });
 
 test("source replacement and a new reveal key reveal the current target", async ({ page }) => {
-  await page.goto("/#diff");
+  await page.goto("/diff");
   const diff = page.getByRole("region", { name: "Annotated navigation", exact: true });
   const code = diff.getByRole("region", { name: "Code changes: Annotated navigation", exact: true });
   await page.getByRole("button", { name: "Locate 3: Keep the existing label", exact: true }).click();

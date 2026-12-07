@@ -22,7 +22,7 @@ export function UploadDemo() {
   const canvasStyle: CSSProperties & { "--upload-duration": string } = { maxWidth: narrow ? 390 : 720, "--upload-duration": `${duration}ms` };
   return <Section id="file-upload" aria-labelledby="upload-title" className="border-t border-border py-12">
       <header>
-        <Text as="h2" variant="title" id="upload-title">File upload</Text>
+        <Text as="h1" variant="title" id="upload-title">File upload</Text>
         <Text as="p" variant="description" className="mt-3">Select, upload, and recover in one place.</Text>
       </header>
       <div className="mt-10" style={canvasStyle}>
