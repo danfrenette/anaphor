@@ -68,4 +68,3 @@ export const groups: { label: string; items: NavItem[] }[] = [
     ],
   },
 ];
-
