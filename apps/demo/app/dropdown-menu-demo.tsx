@@ -33,7 +33,7 @@ export function DropdownMenuDemo() {
   const [disabled, setDisabled] = useState(false);
   const [revision, setRevision] = useState(0);
   return <Section id="dropdown-menu" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Dropdown menu</Text>
+    <Text as="h1" variant="title">Dropdown menu</Text>
     <Text as="p" variant="description" className="mt-3">Keep a short list of actions close to the work.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Actions & states" description="Group related actions, keep unavailable items visible, and reserve the destructive treatment for Delete." code={actionsCode("bottom", "start", true, true, true)}>

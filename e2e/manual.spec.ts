@@ -1,8 +1,13 @@
+import { openPageTools, closePageTools, pageTools } from "./page-tools";
 import { selectControl } from "./playground-select";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { seekAnimations } from "./animation";
 import { prepareContentSnapshot } from "./content-snapshot";
+
+async function closeButtonTools(page: Page, isMobile: boolean) {
+  if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
+}
 
 test("renders an accessible reference manual without horizontal overflow", async ({
   page,
@@ -56,14 +61,13 @@ test("skip link moves keyboard focus to the main content", async ({ page, browse
 });
 
 test("button demo exposes bounded experiments and resets to approved defaults", async ({
-  page,
+  page, isMobile,
 }) => {
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
-
+  await page.goto("/button");
   await expect(
-    page.getByRole("heading", { level: 2, name: "Button", exact: true }),
+    page.getByRole("heading", { level: 1, name: "Button", exact: true }),
   ).toBeVisible();
+  await openPageTools(page);
   const demo = page.getByTestId("primary-button");
   const variant = page.getByRole("button", { name: "Variant", exact: true });
   const size = page.getByRole("button", { name: "Size", exact: true });
@@ -71,30 +75,39 @@ test("button demo exposes bounded experiments and resets to approved defaults", 
   await expect(size).toHaveText("md");
   await selectControl(page, "Tone", "danger");
   await selectControl(page, "Size", "lg");
+  await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAccessibleName("Delete item");
+  await openPageTools(page);
   await page.getByRole("checkbox", { name: "Loading", exact: true }).check();
+  await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAttribute("aria-busy", "true");
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls" }).click();
   await expect(variant).toHaveText("solid");
   await expect(size).toHaveText("md");
   await expect(page.getByRole("checkbox", { name: "Loading", exact: true })).not.toBeChecked();
+  await closeButtonTools(page, isMobile);
   await expect(demo).toHaveAccessibleName("Execute");
   await expect(demo).toBeEnabled();
   await expect(demo).not.toHaveAttribute("aria-busy");
 
-  await page.getByRole("button", { name: "Close controls" }).click();
-  const closedPanel = page.getByRole("region", { name: "Button controls", includeHidden: true });
-  await expect(closedPanel.locator("..").locator("..")).toHaveAttribute("inert", "");
-  await expect(closedPanel.locator("..").locator("..")).toHaveCSS("height", "0px");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
-  await expect(page.getByLabel("Variant", { exact: true })).toBeVisible();
+  if (isMobile) {
+    await expect(page.getByRole("dialog", { name: "Button tools" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open page tools" })).toBeFocused();
+    await openPageTools(page);
+  } else {
+    await page.getByRole("tab", { name: "Code", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Variant", exact: true })).toBeHidden();
+    await page.getByRole("tab", { name: "Controls", exact: true }).click();
+  }
+  await expect(variant).toBeVisible();
 });
 
 test("button motion and touch sizing follow the active device preferences", async ({
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/button");
 
   const metrics = await page.getByRole("group", { name: "Default button example" }).getByRole("button").evaluate((button) => {
     const styles = getComputedStyle(button);
@@ -109,12 +122,12 @@ test("button motion and touch sizing follow the active device preferences", asyn
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`button color roles meet AA in ${theme} outside the documented solid accent exception`, async ({ page }) => {
+  test(`button color roles meet AA in ${theme} outside the documented solid accent exception`, async ({ page, isMobile }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#button");
-    await page.getByRole("tab", { name: "Open Button controls" }).click();
-    const field = page.getByRole("group", { name: "Primary button example" });
+    await page.goto("/button");
+    await openPageTools(page);
+    const field = page.getByRole("group", { name: "Primary button example", includeHidden: true });
     await field.evaluate((element, dark) => element.classList.toggle("dark", dark), theme === "dark");
 
     for (const tone of ["accent", "neutral", "danger"] as const) {
@@ -124,12 +137,14 @@ for (const theme of ["light", "dark"] as const) {
         await selectControl(page, "Variant", variant);
         // Only this documented contrast exception is permitted; improvement is welcome.
         if (tone === "accent" && variant === "solid") continue;
+        await closeButtonTools(page, isMobile);
         const contrast = await new AxeBuilder({ page })
           .include('[data-testid="primary-button"]')
           .withRules(["color-contrast"])
           .analyze();
 
         expect(contrast.violations).toEqual([]);
+        await openPageTools(page);
       }
     }
   });
@@ -137,10 +152,10 @@ for (const theme of ["light", "dark"] as const) {
 
 test("loading preserves action colors while explicit disabled stays neutral", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
+  await page.goto("/button");
+  await openPageTools(page);
   const demo = page.getByTestId("primary-button");
-  const field = page.getByRole("group", { name: "Primary button example" });
+  const field = page.getByRole("group", { name: "Primary button example", includeHidden: true });
   const colors = () =>
     demo.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -188,9 +203,10 @@ test("loading preserves action colors while explicit disabled stays neutral", as
   }
 });
 
-test("default and destructive buttons retain their approved visual appearance", async ({ page }) => {
+test("default and destructive buttons retain their approved visual appearance", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/button");
+  if (!isMobile) await openPageTools(page);
   const defaultButton = page.getByRole("group", { name: "Default button example" }).getByRole("button");
   const destructiveButton = page.getByRole("button", { name: "Delete item", exact: true });
   for (const theme of ["light", "dark"] as const) {
@@ -201,10 +217,10 @@ test("default and destructive buttons retain their approved visual appearance", 
   }
 });
 
-test("icon-only buttons stay square and centered while loading", async ({ page }, testInfo) => {
+test("icon-only buttons stay square and centered while loading", async ({ page, isMobile }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
+  await page.goto("/button");
+  await openPageTools(page);
   await page.getByRole("checkbox", { name: "Icon only", exact: true }).check();
   const button = page.getByTestId("primary-button");
   const desktopSizes = { xs: 28, sm: 32, md: 40, lg: 48 };
@@ -214,6 +230,7 @@ test("icon-only buttons stay square and centered while loading", async ({ page }
       ? Math.max(44, desktopSizes[size]) : desktopSizes[size];
     for (const loading of [false, true]) {
       await page.getByRole("checkbox", { name: "Loading", exact: true }).setChecked(loading);
+      await closeButtonTools(page, isMobile);
       await expect(button).toHaveAccessibleName("Execute");
       const bounds = await button.boundingBox();
       expect(bounds?.width).toBe(expected);
@@ -223,17 +240,19 @@ test("icon-only buttons stay square and centered while loading", async ({ page }
       if (!icon || !bounds) throw new Error("Button and indicator must have visible bounds");
       expect(icon.x + icon.width / 2).toBeCloseTo(bounds.x + expected / 2, 1);
       expect(icon.y + icon.height / 2).toBeCloseTo(bounds.y + expected / 2, 1);
+      await openPageTools(page);
     }
   }
 });
 
 test("cards compose readable surfaces in both themes", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#card");
-  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 2 })).toBeVisible();
+  await page.goto("/card");
+  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 1 })).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
-  await expect(page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Card", exact: true })).toHaveAttribute("href", "/#card");
+  await expect(page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Card", exact: true })).toHaveAttribute("href", "/card");
   if (isMobile) await page.getByRole("button", { name: "Close sidebar", exact: true }).click();
+  const snapshotStyle = await prepareContentSnapshot(page);
   const card = page.locator('[aria-labelledby="card-project-title"]');
   for (const theme of ["light", "dark"] as const) {
     await page.locator("html").evaluate((element, dark) => element.classList.toggle("dark", dark), theme === "dark");
@@ -241,52 +260,35 @@ test("cards compose readable surfaces in both themes", async ({ page, isMobile }
     expect(result.violations).toEqual([]);
     await expect(card).toHaveScreenshot(`card-${theme}.png`);
   }
+  await snapshotStyle.evaluate(element => element.parentNode?.removeChild(element));
 });
 
-test("controls preserve edits across switches and return keyboard focus", async ({ page, isMobile }) => {
+test("page tools preserve edits across views and return keyboard focus", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await expect(page.getByRole("tab", { name: /Open .* controls/ })).toHaveCount(0);
-  const visit = async (name: string) => {
-    if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
-    await page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name, exact: true }).click();
-    const trigger = page.getByRole("tab", { name: `Open ${name} controls` });
-    await trigger.focus();
-    await page.keyboard.press("Enter");
-    const panel = page.getByRole("region", { name: `${name} controls` });
-    await expect(trigger).toBeFocused();
-    return panel;
-  };
-  await visit("Button");
-  await selectControl(page, "Tone", "danger");
-  await page.getByRole("button", { name: "Close controls" }).click();
-  await visit("Card");
-  await page.getByRole("checkbox", { name: "Footer", exact: true }).uncheck();
-  await expect(page.locator('[aria-labelledby="card-project-title"]').getByRole("button", { name: "Open workspace" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Close controls" }).click();
-  await visit("Button");
-  await expect(page.getByLabel("Tone", { exact: true })).toHaveText("danger");
-  await page.getByLabel("Tone", { exact: true }).focus();
-  await page.keyboard.press("Escape");
-  const trigger = page.getByRole("tab", { name: "Open Button controls" });
-  await expect(trigger).toBeFocused();
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  const cardPanel = await visit("Card");
-  await page.getByRole("button", { name: "Reset controls" }).click();
-  await expect(page.locator('[aria-labelledby="card-project-title"]').getByRole("button", { name: "Open workspace" })).toBeVisible();
-  const bounds = await cardPanel.boundingBox();
-  if (!bounds) throw new Error("The controls panel must have visible bounds");
-  expect(bounds.x).toBeGreaterThanOrEqual(0);
-  expect(bounds.y).toBeGreaterThanOrEqual(0);
-  const accessibility = await new AxeBuilder({ page }).include('[data-slot="morph-surface"]').withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
+  await page.goto("/input");
+  await openPageTools(page);
+  const tools = pageTools(page, "Input");
+  await selectControl(page, "Size", "lg");
+  await tools.getByRole("tab", { name: "Code", exact: true }).click();
+  await expect(tools.getByLabel("Usage", { exact: true })).toBeVisible();
+  await tools.getByRole("tab", { name: "Controls", exact: true }).click();
+  await expect(tools.getByRole("button", { name: "Size", exact: true })).toHaveText("lg");
+  await tools.getByRole("button", { name: "Reset controls" }).click();
+  await expect(tools.getByRole("button", { name: "Size", exact: true })).toHaveText("md");
+  if (isMobile) {
+    await tools.getByRole("button", { name: "Size", exact: true }).press("Escape");
+    await expect(tools).toBeHidden();
+    await expect(page.getByRole("button", { name: "Open page tools" })).toBeFocused();
+  }
+  await closePageTools(page);
+  const accessibility = await new AxeBuilder({ page }).include('[data-app-shell]').withTags(["wcag2a", "wcag2aa", "wcag22aa"]).exclude('[data-tone="accent"][data-variant="solid"]').analyze();
   expect(accessibility.violations).toEqual([]);
 });
 
-
 test("loading smoothly adds and removes spinner space without clipping", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
+  await page.goto("/button");
+  await openPageTools(page);
   const button = page.getByTestId("primary-button");
   const loading = page.getByRole("checkbox", { name: "Loading", exact: true });
   const restingWidth = await button.evaluate((element) => element.getBoundingClientRect().width);
@@ -327,7 +329,7 @@ test("loading smoothly adds and removes spinner space without clipping", async (
 
 test("loading examples run independently and return to idle", async ({ page }) => {
   await page.clock.install();
-  await page.goto("/#button");
+  await page.goto("/button");
   const loading = page.getByRole("group", { name: "Loading transition example", exact: true }).getByRole("button");
   const disabledLoading = page.getByRole("group", { name: "Disabled loading transition example", exact: true }).getByRole("button");
   await loading.click();
@@ -344,19 +346,19 @@ test("loading examples run independently and return to idle", async ({ page }) =
   await expect(loading).toHaveAttribute("aria-busy", "true");
 });
 
-test("outline and ghost show pressed color with reduced motion", async ({ page }) => {
+test("outline and ghost show pressed color with reduced motion", async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#button");
-  await page.getByRole("tab", { name: "Open Button controls" }).click();
+  await page.goto("/button");
+  await openPageTools(page);
   const button = page.getByTestId("primary-button");
-  const field = page.getByRole("group", { name: "Primary button example" });
+  const field = page.getByRole("group", { name: "Primary button example", includeHidden: true });
   for (const dark of [false, true]) {
     await field.evaluate((element, value) => element.classList.toggle("dark", value), dark);
     for (const tone of ["accent", "neutral"]) {
       await selectControl(page, "Tone", tone);
       for (const variant of ["outline", "ghost"]) {
         await selectControl(page, "Variant", variant);
-        await page.getByRole("button", { name: "Close controls" }).click();
+        await closeButtonTools(page, isMobile);
         await button.hover();
         const hoverColor = await button.evaluate((element) => getComputedStyle(element).backgroundColor);
         await page.mouse.down();
@@ -364,19 +366,20 @@ test("outline and ghost show pressed color with reduced motion", async ({ page }
         await page.mouse.up();
         expect(pressedColor).not.toEqual(hoverColor);
         await page.locator("#button").evaluate(element => element.scrollIntoView({ block: "start" }));
-        await page.getByRole("tab", { name: "Open Button controls" }).click();
+        await openPageTools(page);
       }
     }
   }
 });
 
 test("composed anchor navigates by keyboard", async ({ page }) => {
-  await page.goto("/#button");
+  await page.goto("/button");
   const anchor = page.getByRole("button", { name: "Explore Card" });
-  await expect(anchor).toHaveAttribute("href", "#card");
+  await expect(anchor).toHaveAttribute("href", "/card");
   await anchor.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#card$/);
+  await expect(page).toHaveURL(/\/card$/);
+  await expect(page.getByRole("heading", { name: "Card", exact: true, level: 1 })).toBeVisible();
 });
 
 test("card copy confirms a write", async ({ page }) => {
@@ -386,7 +389,7 @@ test("card copy confirms a write", async ({ page }) => {
       writeText: async (value: string) => { document.documentElement.dataset.copiedText = value; },
     } });
   });
-  await page.goto("/#card");
+  await page.goto("/card");
   const copy = page.getByRole("button", { name: "Copy development command" });
   const status = page.getByRole("group", { name: "Local development", exact: true }).getByRole("status");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
@@ -404,14 +407,14 @@ test("card copy confirms a write", async ({ page }) => {
 });
 
 test("reference card links to its documentation", async ({ page }) => {
-  await page.goto("/#card");
+  await page.goto("/card");
   await page.getByRole("link", { name: "Read the reference", exact: true }).click();
   await expect(page).toHaveURL(/\/foundations#layout-reference$/);
   await expect(page.getByRole("heading", { name: "Layout", exact: true })).toBeVisible();
 });
 
 test("showcase previews reflow in both themes", async ({ page }) => {
-  await page.goto("/#card");
+  await page.goto("/card");
   const snapshotStyle = await prepareContentSnapshot(page);
   const showcase = page.locator('#card [data-variant="showcase"]').first();
   await showcase.scrollIntoViewIfNeeded();

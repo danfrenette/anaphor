@@ -6,7 +6,7 @@ export const catalogIconButtonClassName = "size-9 min-h-9 shrink-0 rounded-md ho
 
 export function CatalogExample({ title, description, code, children, framed = true }: { title: string; description?: string; code: string; children: ReactNode; framed?: boolean }) {
   return <section aria-label={title}>
-    <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">{title}</h3>
+    <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">{title}</h2>
     {description && <p className="mt-2 text-ui text-muted-foreground">{description}</p>}
     <div className={framed ? "mt-4 min-w-0 rounded-md border border-border bg-background" : "mt-4 min-w-0"}>
       <div className={framed ? "p-4 sm:p-6" : ""}>{children}</div>
@@ -16,7 +16,7 @@ export function CatalogExample({ title, description, code, children, framed = tr
           <CardCopyButton value={code} aria-label={`Copy ${title.toLowerCase()} code`} className={catalogIconButtonClassName} />
         </div>
         <CollapsibleContent>
-          <pre tabIndex={0} aria-label={`${title} code`} className="max-h-80 overflow-auto border-t border-border p-4 font-mono text-small focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"><code>{code}</code></pre>
+          <pre tabIndex={0} aria-label={`${title} code`} className="max-h-80 overflow-auto border-t border-border p-4 font-code text-small focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"><code>{code}</code></pre>
         </CollapsibleContent>
       </Collapsible>
     </div>

@@ -1,5 +1,6 @@
 import { Section, Text, Button, ButtonLabel } from "@anaphor/system";
 import { ArrowRight, Trash } from "@phosphor-icons/react/dist/ssr";
+import Link from "next/link";
 import { CatalogExample, catalogIconButtonClassName } from "./catalog-example";
 import { ButtonPlayground } from "./button-playground";
 import { ButtonLoadingExample } from "./button-loading-example";
@@ -9,10 +10,10 @@ const variants = ["solid", "outline", "ghost", "soft"] as const;
 const tones = ["neutral", "accent", "danger"] as const;
 const sizes = ["xs", "sm", "md", "lg"] as const;
 
-export function ButtonDemo() {
+export function ButtonDemo({ standalone = false }: { standalone?: boolean }) {
   return (
     <Section id="button" className="border-t border-border py-12">
-      <Text as="h2" variant="title">Button</Text>
+      <Text as={standalone ? "h1" : "h2"} variant="title">Button</Text>
       <Text as="p" variant="description" className="mt-3">
         Triggers an immediate action. Use one primary action per surface.
       </Text>
@@ -83,7 +84,7 @@ export function ButtonDemo() {
             <Button nativeButton={true} type="button" variant="solid" tone="danger" size="md" shape="square" iconOnly={false} loading={false}><Trash aria-hidden="true" /><ButtonLabel>Delete item</ButtonLabel></Button>
             <Button nativeButton={true} type="button" variant="solid" tone="accent" size="md" shape="round" iconOnly={true} loading={false} aria-label="Continue"><ArrowRight aria-hidden="true" /></Button>
             <Button nativeButton={true} type="button" variant="outline" tone="neutral" size="md" shape="round" iconOnly={false} loading={false}><ButtonLabel>Round</ButtonLabel></Button>
-            <Button nativeButton={false} render={<a href="#card" />} variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false}><ButtonLabel>Explore Card</ButtonLabel></Button>
+            <Button nativeButton={false} render={<Link href="/card" />} variant="outline" tone="neutral" size="md" shape="square" iconOnly={false} loading={false}><ButtonLabel>Explore Card</ButtonLabel></Button>
           </div>
         </CatalogExample>
 
@@ -123,7 +124,7 @@ export function ButtonDemo() {
         </CatalogExample>
 
         <div>
-          <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+          <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
           <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore appearance, states, and press feedback.</p>
           <ButtonPlayground />
         </div>

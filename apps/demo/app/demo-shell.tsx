@@ -3,12 +3,11 @@
 import {
   Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbCurrent, BreadcrumbSeparator,
   CommandPalette,
+  ContentSections,
   Kbd,
   KbdGroup,
   Text,
   useShortcut,
-  ContentSections,
-  useContentSections,
   BottomBar,
   BottomBarAction,
   BottomBarGroup,
@@ -39,29 +38,12 @@ import {
   ThemeToggle,
   useSidebar,
 } from "@anaphor/system";
-import {
-  CheckSquare,
-  RadioButton,
-  CursorClick,
-  House,
-  Keyboard,
-  ListDashes,
-  MagnifyingGlass,
-  Palette,
-  Question,
-  Rectangle,
-  ShareNetwork,
-  SlidersHorizontal,
-  Tag,
-  TextAa,
-  Textbox,
-  UploadSimple,
-  type Icon,
-} from "@phosphor-icons/react";
-import type { Route } from "next";
+import { MagnifyingGlass, Question } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { groups } from "./manual-navigation";
+import { ManualPageTools, ManualPageToolsTrigger } from "./page-playground-host";
 import { AnaphorMark } from "../components/anaphor-mark";
 
 type SidebarPlacement = "left" | "right";
@@ -72,76 +54,9 @@ export function useSidebarPlacement() {
   return context;
 }
 
-type NavItem = { id: string; label: string; href: Route; icon: Icon };
-
-const groups: { label: string; items: NavItem[] }[] = [
-  {
-    label: "",
-    items: [
-      { id: "purpose", label: "Overview", href: "/#purpose", icon: House },
-    ],
-  },
-  {
-    label: "Foundations",
-    items: [
-      { id: "color", label: "Color", href: "/#color", icon: Palette },
-      { id: "motion", label: "Motion", href: "/#motion", icon: CursorClick },
-      { id: "radius", label: "Radius", href: "/radius", icon: Rectangle },
-      { id: "shadows", label: "Shadows", href: "/shadows", icon: Rectangle },
-      { id: "spacing", label: "Spacing", href: "/spacing", icon: SlidersHorizontal },
-      { id: "foundations", label: "Token reference", href: "/foundations", icon: Palette },
-      { id: "typography", label: "Typography", href: "/typography", icon: TextAa },
-    ],
-  },
-  {
-    label: "Controls",
-    items: [
-      { id: "button", label: "Button", href: "/#button", icon: Rectangle },
-      { id: "checkbox", label: "Checkbox", href: "/#checkbox", icon: CheckSquare },
-      { id: "file-upload", label: "File upload", href: "/#file-upload", icon: UploadSimple },
-      { id: "input", label: "Input", href: "/#input", icon: Textbox },
-      { id: "markdown-editor", label: "Markdown editor", href: "/markdown-editor", icon: Textbox },
-      { id: "radio-group", label: "Radio group", href: "/#radio-group", icon: RadioButton },
-      { id: "slider", label: "Slider", href: "/#slider", icon: SlidersHorizontal },
-      { id: "tag-button", label: "Tag button", href: "/#tag-button", icon: Tag },
-    ],
-  },
-  {
-    label: "Content",
-    items: [
-      { id: "badge", label: "Badge", href: "/#badge", icon: Tag },
-      { id: "card", label: "Card", href: "/#card", icon: SlidersHorizontal },
-      { id: "data-table", label: "Data table", href: "/#data-table", icon: ListDashes },
-      { id: "diff", label: "Diff", href: "/#diff", icon: ListDashes },
-      { id: "kbd", label: "Kbd", href: "/#kbd", icon: Keyboard },
-      { id: "media-viewer", label: "Media viewer", href: "/#media-viewer", icon: Rectangle },
-      { id: "node-edge-graphs", label: "Node-edge graphs", href: "/#node-edge-graphs", icon: ShareNetwork },
-      { id: "skeleton", label: "Skeleton", href: "/#skeleton", icon: Rectangle },
-      { id: "step-transition", label: "Step transition", href: "/#step-transition", icon: Rectangle },
-      { id: "toast", label: "Toast", href: "/#toast", icon: Rectangle },
-    ],
-  },
-  {
-    label: "Navigation",
-    items: [
-      { id: "bottom-bar", label: "Bottom bar", href: "/#bottom-bar", icon: Rectangle },
-      { id: "breadcrumb", label: "Breadcrumb", href: "/#breadcrumb", icon: ListDashes },
-      { id: "carousels", label: "Carousels", href: "/carousels", icon: Rectangle },
-      { id: "collapsible", label: "Collapsible", href: "/#collapsible", icon: ListDashes },
-      { id: "command-palette", label: "Command palette", href: "/#command-palette", icon: MagnifyingGlass },
-      { id: "dropdown-menu", label: "Dropdown menu", href: "/#dropdown-menu", icon: ListDashes },
-      { id: "popover", label: "Popover", href: "/#popover", icon: Rectangle },
-      { id: "sidebar", label: "Sidebar", href: "/#sidebar", icon: ListDashes },
-      { id: "tabs", label: "Tabs", href: "/#tabs", icon: Rectangle },
-      { id: "tooltip", label: "Tooltip", href: "/#tooltip", icon: Rectangle },
-      { id: "workspace-shell", label: "Workspace shell", href: "/#workspace-shell", icon: Rectangle },
-    ],
-  },
-];
 
 function DemoSidebar({ onSearch }: { onSearch: () => void }) {
   const pathname = usePathname();
-  const { activeId } = useContentSections();
   const { setMobileOpen } = useSidebar();
   const closeMobile = () => setMobileOpen(false, true);
 
@@ -166,7 +81,7 @@ function DemoSidebar({ onSearch }: { onSearch: () => void }) {
               <SidebarMenu>
                 {group.items.map(({ id, label, href }) => (
                   <SidebarMenuItem key={id}>
-                    <SidebarMenuButton className="min-h-8 text-reading data-active:font-medium" isActive={pathname === "/" ? id === (activeId === "principles" ? "purpose" : activeId) : pathname === href} render={<Link href={href} onNavigate={closeMobile} />}>
+                    <SidebarMenuButton className="min-h-8 text-reading data-active:font-medium" isActive={pathname === "/" ? id === "purpose" : pathname === href} render={<Link href={href} onNavigate={closeMobile} />}>
                       <span>{label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -192,11 +107,7 @@ function ManualPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
 function ManualBreadcrumb() {
   const pathname = usePathname();
-  const { activeId } = useContentSections();
-  const current = pathname === "/"
-    ? groups.flatMap(group => group.items.map(item => ({ group: group.label || "Manual", label: item.label, id: item.id, href: item.href }))).find(({ id }) => id === (activeId === "principles" ? "purpose" : activeId))
-      ?? { group: "Manual", label: "Overview" }
-    : groups.flatMap(group => group.items.map(item => ({ group: group.label || "Manual", label: item.label, href: item.href }))).find(({ href }) => href === pathname);
+  const current = groups.flatMap(group => group.items.map(item => ({ group: group.label || "Manual", label: item.label, href: item.href }))).find(({ href }) => href === (pathname === "/" ? "/#purpose" : pathname));
   const group = current?.group ?? "Manual";
   const label = current?.label ?? "Overview";
 
@@ -210,17 +121,20 @@ function ManualTopBar({ placement }: { placement: SidebarPlacement }) {
   const { desktopOpen } = useSidebar();
   const triggerInRail = desktopOpen && placement !== "right";
   return <WorkspaceTopBar className="relative">
-    {triggerInRail && <div className="col-start-1 hidden items-center px-2 md:flex"><SidebarTrigger target="desktop" /></div>}
-    <div className={`col-start-2 flex min-w-0 items-center gap-2 px-2 ${placement === "right" ? "md:pe-11" : ""}`}>
-      <SidebarTrigger target="mobile" className="md:hidden" />
-      {placement === "left" && !triggerInRail && <SidebarTrigger target="desktop" className="hidden md:grid" />}
+    {triggerInRail && <div className="col-start-1 hidden items-center px-2 md:flex"><SidebarTrigger target="desktop" className="pointer-coarse:size-11" /></div>}
+    <div className={`col-start-2 flex min-w-0 items-center gap-2 ps-2 pe-14 ${placement === "right" ? "md:pe-28" : ""}`}>
+      <SidebarTrigger target="mobile" className="pointer-coarse:size-11 md:hidden" />
+      {placement === "left" && !triggerInRail && <SidebarTrigger target="desktop" className="hidden pointer-coarse:size-11 md:grid" />}
       <SidebarInsetContent>
         <TabsList aria-label="Workspace views" className="min-w-0 bg-transparent p-0">
           <TabsTab value="manual" className="min-w-0 max-w-64 px-4">Reference manual</TabsTab>
         </TabsList>
       </SidebarInsetContent>
     </div>
-    {placement === "right" && <div className="absolute inset-y-0 end-2 hidden items-center md:flex"><SidebarTrigger target="desktop" /></div>}
+    <div className="absolute inset-y-0 end-2 flex items-center gap-2">
+      {placement === "right" && <SidebarTrigger target="desktop" className="hidden pointer-coarse:size-11 md:grid" />}
+      <ManualPageToolsTrigger />
+    </div>
   </WorkspaceTopBar>;
 }
 
@@ -232,13 +146,29 @@ export function DemoShell({ children }: { children: ReactNode }) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   useShortcut("Mod+K", () => setSearchOpen(true), { allowInInputs: true });
   useEffect(() => {
+    if (pathname !== "/") {
+      scrollContainerRef.current?.scrollTo(0, 0);
+      return;
+    }
+    const redirect = () => {
+      const page = groups.flatMap(group => group.items).find(item => item.id === location.hash.slice(1));
+      const destination = location.hash === "#breadcrumb-research-source"
+        ? "/breadcrumb#breadcrumb-research-source"
+        : page && page.id !== "purpose" ? page.href : undefined;
+      if (destination) location.replace(destination);
+    };
+    redirect();
+    window.addEventListener("hashchange", redirect);
+    return () => window.removeEventListener("hashchange", redirect);
+  }, [pathname]);
+  useEffect(() => {
     shellRef.current?.setAttribute("data-hydrated", "true");
   }, []);
 
   return (
     <SidebarPlacementContext value={{ placement: sidebarSide, setPlacement: setSidebarSide }}>
-      <ContentSections defaultScope enabled={pathname === "/"} scrollContainerRef={scrollContainerRef} className="contents [--anaphor-section-offset:calc(var(--spacing)*8)]">
-        <Tabs defaultValue="manual" className="contents">
+        <ContentSections enabled={false} className="contents">
+      <Tabs defaultValue="manual" className="contents">
           <WorkspaceShell ref={shellRef} data-app-shell="">
             <SidebarProvider mode="uncontrolled" defaultOpen={true} shortcut="b" resizable={false} side={sidebarSide} layout="workspace">
               <a href="#content" className="fixed start-3 top-3 z-[var(--anaphor-z-a11y)] -translate-y-[200%] bg-foreground px-3 py-2 text-ui text-background focus-visible:translate-y-0">Skip to content</a>
@@ -252,6 +182,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
                   </WorkspaceCardBody>
                 </WorkspaceCard>
               </SidebarInset>
+              <ManualPageTools />
               <BottomBar appearance="integrated" aria-label="Manual utilities">
                 <BottomBarGroup>
                   <BottomBarAction render={<a href="https://github.com/danfrenette/anaphor#readme" target="_blank" rel="noreferrer" />} aria-label="Help and documentation">

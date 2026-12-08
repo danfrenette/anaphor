@@ -4,6 +4,8 @@ Run the public behavior recipes after changing a feature. The repository's
 package scripts in [README.md](../../README.md#development) own setup and test
 commands. Each recipe names the browser actions and assertions that matter.
 
+- [Individual reference pages](manual-pages.md) — routes and page-bound right-rail tools.
+
 - [Private text tours and device login](private-tours.md) — isolated Postgres and
   real-provider preview acceptance are separate gates.
 

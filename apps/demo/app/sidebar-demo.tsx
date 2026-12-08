@@ -50,7 +50,7 @@ function Controls({ side, setSide, resizable, setResizable, reset }: { side: "le
 }
 
 function Placement({ side }: { side: "left" | "right" }) {
-  return <div className="grid gap-3"><h4 className="font-sans text-ui font-medium normal-case text-muted-foreground">{side === "left" ? "Left" : "Right"}</h4><div className={`flex h-32 overflow-hidden rounded-card border border-border bg-muted ${side === "right" ? "flex-row-reverse" : ""}`}><div className="flex w-24 items-center justify-center text-small text-muted-foreground">Navigation</div><div className="m-2 flex min-w-0 flex-1 items-center justify-center rounded-card bg-background text-small shadow-card">Content</div></div></div>;
+  return <div className="grid gap-3"><h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">{side === "left" ? "Left" : "Right"}</h3><div className={`flex h-32 overflow-hidden rounded-card border border-border bg-muted ${side === "right" ? "flex-row-reverse" : ""}`}><div className="flex w-24 items-center justify-center text-small text-muted-foreground">Navigation</div><div className="m-2 flex min-w-0 flex-1 items-center justify-center rounded-card bg-background text-small shadow-card">Content</div></div></div>;
 }
 
 function RightSidebarExample() {
@@ -95,7 +95,7 @@ export function SidebarDemo() {
   </SidebarProvider>
 </WorkspaceShell>`;
   return <Section id="sidebar" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Sidebar</Text>
+    <Text as="h1" variant="title">Sidebar</Text>
     <Text as="p" variant="description" className="mt-3">Navigation, identity, and workspace actions on either edge of the main content.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Anatomy" description="A header, grouped destinations, and a footer. The selected destination stays distinct from hover." code={anatomyCode}>

@@ -5,7 +5,7 @@ import { TagButtonActions } from "./tag-button-actions";
 
 export function TagButtonDemo() {
   return <Section id="tag-button" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Tag button</Text>
+    <Text as="h1" variant="title">Tag button</Text>
     <Text as="p" variant="description" className="mt-3">An action pill with Button behavior and Badge-like wrapping. Each pill is one action; its label and icons describe what happens.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Tag actions" description="Add or remove a tag, or inspect where an inherited tag came from." code={`<TagButton size="xs" tone="neutral" variant="soft" loading={false}

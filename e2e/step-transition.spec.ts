@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("ordered content advances, reverses, and follows same-step height changes", async ({ page }) => {
-  await page.goto("/#step-transition");
+  await page.goto("/step-transition");
   const section = page.locator("#step-transition");
   const surface = section.locator('[data-slot="step-transition"]');
   await expect(section.getByRole("heading", { name: "Choose the evidence" })).toBeVisible();
@@ -18,7 +18,7 @@ test("ordered content advances, reverses, and follows same-step height changes",
 
 test("reduced-motion navigation settles without animated content", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#step-transition");
+  await page.goto("/step-transition");
   const section = page.locator("#step-transition");
   await section.getByRole("button", { name: "Continue" }).click();
   await expect(section.getByRole("heading", { name: "Explain the change" })).toBeVisible();
@@ -28,9 +28,10 @@ test("reduced-motion navigation settles without animated content", async ({ page
 
 test("forward and backward travel enter from opposite sides and outgoing content is inert", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#step-transition");
-  const section = page.locator("#step-transition");
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.goto("/step-transition");
+  await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
+  const section = page.locator("#step-transition");
   await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
   async function sample(label: string) {
     const before = await section.locator("h3").last().textContent();
@@ -61,7 +62,7 @@ test("forward and backward travel enter from opposite sides and outgoing content
 });
 
 test("rapid reversal settles on the latest step and scaled ancestors do not clip content", async ({ page }) => {
-  await page.goto("/#step-transition");
+  await page.goto("/step-transition");
   const section = page.locator("#step-transition");
   const surface = section.locator('[data-slot="step-transition"]');
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });

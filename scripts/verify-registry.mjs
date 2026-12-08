@@ -92,7 +92,7 @@ async function checkBrowser(browser, directory, item, fontDelivery = "embedded")
     await page.goto(url);
     let layoutShift;
     if (item === "font-delivery") {
-      await expect(page.locator("[data-font-sample]")).toHaveCount(4);
+      await expect(page.locator("[data-font-sample]")).toHaveCount(5);
       layoutShift = await page.evaluate(async () => {
         await document.fonts.ready;
         await new Promise(requestAnimationFrame);
@@ -140,15 +140,16 @@ async function checkBrowser(browser, directory, item, fontDelivery = "embedded")
     assert.notEqual(light, dark, "Installed dark theme must change tokens");
     if (item === "font-delivery") {
       const faces = await page.evaluate(() => [...document.fonts].map(font => ({ family: font.family, style: font.style, weight: font.weight, status: font.status })).sort((a, b) => `${a.family}:${a.style}`.localeCompare(`${b.family}:${b.style}`)));
-      assert.equal(faces.length, 4, "One declaration per intended face, without embedded duplicates");
-      assert.ok(faces.every(face => face.status === "loaded"), "All four specimen faces must load");
-      assert.equal(fontRequests.length, fontDelivery === "embedded" ? 0 : 4, "Cold consumer must use exactly one font delivery path");
+      assert.equal(faces.length, 5, "One declaration per intended face, without embedded duplicates");
+      assert.ok(faces.every(face => face.status === "loaded"), "All five specimen faces must load");
+      assert.equal(fontRequests.length, fontDelivery === "embedded" ? 0 : 5, "Cold consumer must use exactly one font delivery path");
       if (fontDelivery === "application") assert.ok(fontRequests.every(url => new URL(url).pathname.startsWith("/fonts/")));
       const specimens = await page.locator("[data-font-sample]").evaluateAll(elements => elements.map(element => {
         const style = getComputedStyle(element);
         const rect = element.getBoundingClientRect();
         return { family: style.fontFamily, weight: style.fontWeight, style: style.fontStyle, width: rect.width, height: rect.height };
       }));
+      assert.match(specimens[4].family, /OpenMono/, "Literal source glyphs must use OpenMono, not the data font");
       const evidence = path.join(root, "test-results/registry-fonts");
       await mkdir(evidence, { recursive: true });
       for (const theme of ["light", "dark"]) {
@@ -269,7 +270,7 @@ async function checkApplicationFonts(browser, consumer, baseline, items) {
     + await readFile(path.join(root, "test/registry-consumer/application-fonts.css"), "utf8");
   await writeFile(entry, appCss);
   await mkdir(path.join(consumer, "public/fonts"), { recursive: true });
-  for (const file of ["InterVariable.woff2", "InterVariable-Italic.woff2", "BellGothicStd-Black.woff2", "MagdaCleanMono-Regular.woff2"]) {
+  for (const file of ["InterVariable.woff2", "InterVariable-Italic.woff2", "BellGothicStd-Black.woff2", "MagdaCleanMono-Regular.woff2", "OpenMono-Regular.woff2"]) {
     await cp(path.join(root, "packages/design-system/src/fonts", file), path.join(consumer, "public/fonts", file));
   }
   // A real refresh can reinsert the default import. Only the app entry is normalized.
@@ -278,13 +279,13 @@ async function checkApplicationFonts(browser, consumer, baseline, items) {
   await writeFile(entry, refreshed);
   assert.equal((refreshed.match(/styles-base\.css/g) ?? []).length, 1);
   assert.ok(refreshed.includes('/fonts/InterVariable.woff2'), "Refresh must preserve application font declarations");
-  for (const file of ["Inter-LICENSE.txt", "MagdaCleanMono-download-notice.txt"]) {
+  for (const file of ["Inter-LICENSE.txt", "MagdaCleanMono-download-notice.txt", "OpenMono-LICENSE.txt"]) {
     assert.equal(await readFile(path.join(consumer, "src/components/fonts", file), "utf8"), await readFile(path.join(root, "packages/design-system/src/fonts", file), "utf8"));
   }
   await run("pnpm", ["run", "build"], consumer);
   const after = await assetCss();
   assert.doesNotMatch(after, /data:font\//, "Opt-out must remove embedded font bytes from emitted CSS");
-  assert.equal((after.match(/@font-face/g) ?? []).length, 4, "Only application font faces may be emitted");
+  assert.equal((after.match(/@font-face/g) ?? []).length, 5, "Only application font faces may be emitted");
   const application = await checkBrowser(browser, consumer, "font-delivery", "application");
   assert.deepEqual(application.faces, baseline.faces, "Changing delivery must preserve families, weights, and styles");
   assert.deepEqual(application.specimens, baseline.specimens, "Loaded typography must keep the same geometry");

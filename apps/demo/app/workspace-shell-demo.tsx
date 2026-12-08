@@ -75,7 +75,7 @@ export function WorkspaceShellDemo() {
   </SidebarProvider>
 </WorkspaceShell>${tabsEnabled ? '\n</Tabs>' : ""}`;
   return <Section id="workspace-shell" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Workspace shell</Text>
+    <Text as="h1" variant="title">Workspace shell</Text>
     <Text as="p" variant="description" className="mt-3">One continuous canvas around the main work. Add navigation, context, and utilities as needed.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Anatomy" description="The content card owns its surface. Supporting regions sit on the surrounding canvas." code={anatomyCode} framed={false}><StaticShell full /></CatalogExample>

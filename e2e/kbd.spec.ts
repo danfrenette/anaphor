@@ -1,7 +1,8 @@
+import { openPageTools, closePageTools, pageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 
 test("kbd catalog presets update notation and inline code", async ({ page }) => {
-  await page.goto("/#kbd");
+  await page.goto("/kbd");
   const section = page.locator("#kbd");
   for (const name of ["Keys", "Combinations", "Playground"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -10,11 +11,13 @@ test("kbd catalog presets update notation and inline code", async ({ page }) => 
   await section.getByRole("button", { name: "Show playground code", exact: true }).press("Enter");
   const code = section.getByLabel("Playground code", { exact: true });
   await expect(code).toContainText('aria-label="Command K"');
-  await page.getByRole("tab", { name: "Open Kbd controls" }).click();
-  const controls = page.getByRole("region", { name: "Kbd controls", exact: true });
+  await openPageTools(page);
+  const controls = pageTools(page, "Kbd");
   const choose = async (label: string, option: string) => {
+    await openPageTools(page);
     await controls.getByRole("button", { name: label, exact: true }).click();
     await page.getByRole("menuitemradio", { name: option, exact: true }).click();
+    await closePageTools(page);
   };
   await choose("Platform notation", "Windows");
   await expect(preview.locator("kbd[data-slot=kbd-group]")).toHaveAttribute("aria-label", "Control K");
@@ -26,9 +29,11 @@ test("kbd catalog presets update notation and inline code", async ({ page }) => 
   await choose("Example", "Single key");
   await expect(preview.locator("kbd")).toHaveText("Esc");
   expect(await preview.evaluate(el => el.getBoundingClientRect().height)).toBe(height);
+  await openPageTools(page);
   await controls.getByRole("button", { name: "Reset controls" }).click();
+  await closePageTools(page);
   await expect(code).toContainText('aria-label="Command K"');
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await section.getByRole("button", { name: "Show playground code", exact: true }).press("Enter");
   await expect(code).toBeHidden();
   for (const dark of [false, true]) {

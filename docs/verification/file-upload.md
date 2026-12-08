@@ -53,7 +53,7 @@ The full browser suite is left to PR CI. Earlier visual inspection remains worki
 
 ## Manual integration and state refactor
 
-The example now lives in the main component list at `/#file-upload`, between Skeleton and Input; `/uploads` is removed. Verify the manual index link, active section, and shared Controls/Code tabs. The supporting files remain in `app/uploads/` as demo modules, not a route.
+The example has a dedicated `/file-upload` reference; `/#file-upload` remains a legacy alias and `/uploads` is removed. Verify the manual index link, route breadcrumb, and page-bound Controls/Code tabs. The supporting files remain in `app/uploads/` as demo modules, not a route.
 
 `use-upload.ts` retains scenario/disabled settings and event handlers. The pure `upload-state.ts` reducer owns file lifecycle, feedback, IDs, and announcements. Each file carries its own optional simulation; inspected file and running status derive during rendering. The only effect subscribes to the external clock while simulations exist and cleans up the interval. Static state previews do not run; inspecting one file stops only that simulation. No state-synchronizing effect or mutable run map remains.
 

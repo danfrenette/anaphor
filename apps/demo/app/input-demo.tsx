@@ -5,7 +5,7 @@ import { InputPlayground, InputSearchExample, InputValidationExample } from "./i
 export function InputDemo() {
   return (
     <Section id="input" className="border-t border-border py-12">
-      <Text as="h2" variant="title">Input</Text>
+      <Text as="h1" variant="title">Input</Text>
       <Text as="p" variant="description" className="mt-3">A quiet place to type. Clear feedback when you need it, room to correct when you don’t.</Text>
       <div className="mt-10 space-y-10">
         <CatalogExample title="Sizes" code={`<Field orientation="vertical">
@@ -82,7 +82,7 @@ export function InputDemo() {
         </CatalogExample>
 
         <div>
-          <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+          <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
           <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore sizes, input types, and states.</p>
           <InputPlayground />
         </div>

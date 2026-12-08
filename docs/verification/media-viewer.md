@@ -45,3 +45,7 @@ annotation selection and content, source identity, asset validity, and receipt
 policy. The screenshot callout and recording-moment components are separate
 packages; this viewer does not claim their acceptance criteria. Inline/video
 handoff and moment validation require the recording component integration.
+
+The automated 200% reflow recipe uses a 640×480 CSS viewport, equivalent to a
+1280×960 physical viewport at 200% browser zoom. It retains close/fit reachability
+assertions and does not execute native browser zoom or root CSS scaling.

@@ -1,8 +1,9 @@
+import { openPageTools, closePageTools, pageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 
 test("graph catalog delivers pulses and keeps notebook controls usable", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#node-edge-graphs");
+  await page.goto("/node-edge-graphs");
   const section = page.locator("#node-edge-graphs");
   for (const name of ["Nodes & connections", "Pulse feedback", "Playground"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -19,13 +20,13 @@ test("graph catalog delivers pulses and keeps notebook controls usable", async (
   await expect(section.locator("#diagram-notebook").getByText("Rev 01")).toBeVisible();
   await section.getByRole("button", { name: "Reset diagram" }).click();
   await expect(section.locator("#diagram-notebook").getByText("Rev 00")).toBeVisible();
-  await page.getByRole("tab", { name: "Open Node-edge graphs controls" }).click();
-  const controls = page.getByRole("region", { name: "Node-edge graphs controls", exact: true });
+  await openPageTools(page);
+  const controls = pageTools(page, "Node-edge graphs");
   await controls.getByRole("checkbox", { name: "Loop playback", exact: true }).check();
   await controls.getByRole("slider", { name: "Pulse speed", exact: true }).press("ArrowRight");
   await controls.getByRole("button", { name: "Reset controls" }).click();
   await expect(controls.getByRole("checkbox", { name: "Loop playback", exact: true })).not.toBeChecked();
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await section.getByRole("button", { name: "Play flow" }).click();
   await section.getByRole("button", { name: "Stop flow" }).click();
   await expect(section.getByRole("button", { name: "Play flow" })).toBeVisible();

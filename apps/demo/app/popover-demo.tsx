@@ -18,7 +18,7 @@ const anatomyCode = `<Popover>
 
 export function PopoverDemo() {
   return <Section id="popover" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Popover</Text>
+    <Text as="h1" variant="title">Popover</Text>
     <Text as="p" variant="description" className="mt-3">A small workspace for settings, filters, and details, anchored to its trigger.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Anatomy" description="A trigger, title, description, supporting content, and a clear close action." code={anatomyCode}>

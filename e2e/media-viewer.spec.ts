@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("media viewer is an alphabetized Content destination with working single-image inspection", async ({ page, isMobile }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
   const index = page.getByRole("navigation", { name: "Manual index" });
-  await expect(index.getByRole("link", { name: "Media viewer", exact: true })).toHaveAttribute("href", "/#media-viewer");
+  await expect(index.getByRole("link", { name: "Media viewer", exact: true })).toHaveAttribute("href", "/media-viewer");
   if (isMobile) await index.getByRole("link", { name: "Media viewer", exact: true }).click();
   const opener = page.getByRole("button", { name: "Inspect landscape image", exact: true });
   await opener.click();
@@ -21,7 +21,7 @@ test("media viewer is an alphabetized Content destination with working single-im
 });
 
 test("finite collection preserves inspection state and pauses departing video", async ({ page }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   const opener = page.getByRole("button", { name: "Inspect mixed collection", exact: true });
   await opener.click();
   const dialog = page.getByRole("dialog");
@@ -46,7 +46,7 @@ test("finite collection preserves inspection state and pauses departing video", 
 });
 
 test("media failure keeps supporting explanation and offers retry", async ({ page }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect unavailable image", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("This explanation remains available when the capture cannot load.")).toBeVisible();
@@ -54,7 +54,7 @@ test("media failure keeps supporting explanation and offers retry", async ({ pag
 });
 
 test("viewer reflows in both themes and keeps accessible controls", async ({ page }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const theme of ["light", "dark"]) {
     await page.evaluate(theme => { document.documentElement.classList.toggle("dark", theme === "dark"); }, theme);
@@ -73,7 +73,7 @@ test("viewer reflows in both themes and keeps accessible controls", async ({ pag
 
 
 test("hiding details returns keyboard focus to the console", async ({ page }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect landscape image", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const hide = dialog.getByRole("button", { name: /^(Show|Hide) details$/ });
@@ -91,7 +91,7 @@ test("hiding details returns keyboard focus to the console", async ({ page }) =>
 
 
 test("a consumed annotation reveal does not replace the reader's retained pan", async ({ page }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect mixed collection" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Actual size", exact: true }).click();
@@ -108,7 +108,7 @@ test("a consumed annotation reveal does not replace the reader's retained pan", 
 
 test("long titles keep close and console reachable in a short window", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect long title" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: "Close media viewer" })).toBeInViewport();
@@ -126,7 +126,7 @@ test("long titles keep close and console reachable in a short window", async ({ 
 
 
 test("nested Escape closes the popover before the viewer and backdrop is inert", async ({ page }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   const opener = page.getByRole("button", { name: "Inspect landscape image", exact: true });
   await opener.click();
   const viewer = page.getByRole("dialog", { name: "Landscape inspection", exact: true });
@@ -149,7 +149,7 @@ test("retry recovers an unavailable image without replacing its explanation", as
     if (requests === 1) await route.fulfill({ status: 404, body: "Missing" });
     else await route.fulfill({ path: "apps/demo/public/media/landscape.svg", contentType: "image/svg+xml" });
   });
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect unavailable image", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Retry image", exact: true }).click();
@@ -160,7 +160,7 @@ test("retry recovers an unavailable image without replacing its explanation", as
 
 test("short narrow inspection keeps media, caption, and details in separate rows", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect landscape image", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const caption = dialog.getByText("Illustrative desktop interface · 1440 × 900 pixels", { exact: true });
@@ -175,10 +175,9 @@ test("short narrow inspection keeps media, caption, and details in separate rows
 });
 
 
-test("inspection controls remain reachable under 200 percent layout magnification", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 960 });
-  await page.goto("/#media-viewer");
-  await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
+test("inspection controls remain reachable at 200 percent browser-zoom-equivalent reflow", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 480 });
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect landscape image", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: "Close media viewer" })).toBeInViewport();
@@ -194,7 +193,7 @@ test("video failure retains the account and retries without autoplay", async ({ 
     if (requests === 1) await route.fulfill({ status: 404, body: "Missing" });
     else await route.fulfill({ path: "apps/demo/public/media/inspection.mp4", contentType: "video/mp4" });
   });
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect unavailable recording", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Action, 0:02: an orange rectangle appears on the left.")).toBeVisible();
@@ -205,7 +204,7 @@ test("video failure retains the account and retries without autoplay", async ({ 
 });
 
 test("reopening a recording retains playback preferences and stays paused", async ({ page }) => {
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   const opener = page.getByRole("button", { name: "Inspect recording", exact: true });
   await opener.click();
   const video = page.getByRole("dialog").locator("video");
@@ -229,7 +228,7 @@ test("reopening a recording retains playback preferences and stays paused", asyn
 
 test("dialog motion respects reduced motion and the header keeps a stable centered title", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#media-viewer");
+  await page.goto("/media-viewer");
   await page.getByRole("button", { name: "Inspect recording", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toHaveCSS("opacity", "1");

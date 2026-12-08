@@ -18,7 +18,7 @@ const choiceCode = `<Field orientation="vertical">
 
 export function RadioGroupDemo() {
   return <Section id="radio-group" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Radio group</Text>
+    <Text as="h1" variant="title">Radio group</Text>
     <Text as="p" variant="description" className="mt-3">Choose one option from a related set. Labels explain the choices; arrow keys move selection.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="States" description="Selected labels use primary text; unselected labels stay quieter. Read-only choices retain their selection, while disabled choices are subdued." code={`${choiceCode}
@@ -84,7 +84,7 @@ export function RadioGroupDemo() {
         </RadioGroup></Field>
       </CatalogExample>
       <div>
-        <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+        <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
         <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore availability, read-only selection, and validation. Save a preference to try the form interaction.</p>
         <RadioGroupPlayground />
       </div>

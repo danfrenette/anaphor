@@ -118,12 +118,12 @@ export function DiffDemo() {
   const [reveal, setReveal] = useState(0);
   const [highlightGuard, setHighlightGuard] = useState(false);
   return <Section id="diff" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Diff</Text>
+    <Text as="h1" variant="title">Diff</Text>
     <Text as="p" variant="description" className="mt-3">Read what changed. Compare layouts, reveal context, and draw attention to a specific line.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample framed={false} title="Layouts" description="The same change in unified and split views. Narrow surfaces use unified view automatically." code={exampleCode}>
         <div className="grid min-w-0 gap-6">{(["unified", "split"] as const).map(layout => <div key={layout} className="min-w-0">
-          <h4 className="mb-3 font-sans text-ui font-medium normal-case text-muted-foreground">{layout === "unified" ? "Unified" : "Split"}</h4>
+          <h3 className="mb-3 font-sans text-ui font-medium normal-case text-muted-foreground">{layout === "unified" ? "Unified" : "Split"}</h3>
           <Diff aria-label={`${layout === "unified" ? "Unified" : "Split"} layout example`} source={excerpt} layout={layout} wrap={false} controls={false} context="collapsed" maxHeight={null} />
         </div>)}</div>
       </CatalogExample>
@@ -162,12 +162,12 @@ export function DiffDemo() {
   layout="unified" wrap={false} controls={false}
   context="collapsed" maxHeight={null} />`}>
         <div className="grid min-w-0 gap-6">{annotatedFileStates.map(state => <div key={state.name} className="min-w-0">
-          <h4 className="mb-3 font-sans text-ui font-medium normal-case text-muted-foreground">{state.name}</h4>
+          <h3 className="mb-3 font-sans text-ui font-medium normal-case text-muted-foreground">{state.name}</h3>
           <Diff aria-label={`${state.name} file example`} source={state.source} layout="unified" wrap={false} controls={false} context="collapsed" maxHeight={240} annotations={{ notes: state.notes, activeNoteId, onActiveNoteChange: setActiveNoteId }} />
         </div>)}</div>
       </CatalogExample>
       <div>
-        <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h3>
+        <h2 className="font-sans text-ui font-medium normal-case text-muted-foreground">Playground</h2>
         <p className="mt-2 text-ui text-muted-foreground">Use Controls to explore layout, wrapping, context, reading controls, and a bounded code area.</p>
         <PlaygroundControls sectionId="diff" title="Diff" onReset={() => setSettings(defaults)}>
           <div className="grid grid-cols-2 gap-4">

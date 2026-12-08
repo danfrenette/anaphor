@@ -46,14 +46,14 @@ export function CollapsibleDemo() {
   </CollapsibleContent>
 </Collapsible>`;
   return <Section id="collapsible" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Collapsible</Text>
+    <Text as="h1" variant="title">Collapsible</Text>
     <Text as="p" variant="description" className="mt-3">Reveal supporting content without leaving the page.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="States" description="Start closed, reveal content on arrival, or keep an unavailable section disabled." code={statesCode}>
         <div className="space-y-6">
-          <div><h4 className="mb-2 font-sans text-ui font-medium normal-case text-muted-foreground">Closed</h4><Collapsible><CollapsibleTrigger><CaretRight aria-hidden="true" />Additional context</CollapsibleTrigger><CollapsibleContent><p className="px-8 py-3 text-ui">Supporting details stay close to the work.</p></CollapsibleContent></Collapsible></div>
-          <div><h4 className="mb-2 font-sans text-ui font-medium normal-case text-muted-foreground">Initially open</h4><Collapsible defaultOpen><CollapsibleTrigger><CaretRight aria-hidden="true" />Reading notes</CollapsibleTrigger><CollapsibleContent><p className="px-8 py-3 text-ui">A shared language grows through conversations about the model.</p></CollapsibleContent></Collapsible></div>
-          <div><h4 className="mb-2 font-sans text-ui font-medium normal-case text-muted-foreground">Disabled</h4><Collapsible disabled><CollapsibleTrigger><CaretRight aria-hidden="true" />Unavailable section</CollapsibleTrigger><CollapsibleContent>Unavailable content</CollapsibleContent></Collapsible></div>
+          <div><h3 className="mb-2 font-sans text-ui font-medium normal-case text-muted-foreground">Closed</h3><Collapsible><CollapsibleTrigger><CaretRight aria-hidden="true" />Additional context</CollapsibleTrigger><CollapsibleContent><p className="px-8 py-3 text-ui">Supporting details stay close to the work.</p></CollapsibleContent></Collapsible></div>
+          <div><h3 className="mb-2 font-sans text-ui font-medium normal-case text-muted-foreground">Initially open</h3><Collapsible defaultOpen><CollapsibleTrigger><CaretRight aria-hidden="true" />Reading notes</CollapsibleTrigger><CollapsibleContent><p className="px-8 py-3 text-ui">A shared language grows through conversations about the model.</p></CollapsibleContent></Collapsible></div>
+          <div><h3 className="mb-2 font-sans text-ui font-medium normal-case text-muted-foreground">Disabled</h3><Collapsible disabled><CollapsibleTrigger><CaretRight aria-hidden="true" />Unavailable section</CollapsibleTrigger><CollapsibleContent>Unavailable content</CollapsibleContent></Collapsible></div>
         </div>
       </CatalogExample>
       <CatalogExample title="Nested sections" description="Each level opens independently. Close Reading journal and use browser Find for a phrase in Field observations. Supported browsers reveal its ancestors." code={nestedCode}>

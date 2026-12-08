@@ -1,8 +1,9 @@
+import { openPageTools, closePageTools, pageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("dropdown keeps its anchor stable while the trigger is pressed", async ({ page }) => {
-  await page.goto("/#dropdown-menu");
+  await page.goto("/dropdown-menu");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
   await page.evaluate(() => document.fonts.ready);
   const trigger = page.getByRole("button", { name: "File actions" });
@@ -28,7 +29,7 @@ test("dropdown keeps its anchor stable while the trigger is pressed", async ({ p
 });
 
 test("dropdown supports pointer actions and keyboard dismissal", async ({ page }) => {
-  await page.goto("/#dropdown-menu");
+  await page.goto("/dropdown-menu");
   const trigger = page.getByRole("button", { name: "File actions" });
 
   await trigger.click();
@@ -49,7 +50,7 @@ test("dropdown supports pointer actions and keyboard dismissal", async ({ page }
 
 test("dropdown uses one fluid pointer highlight and stops it at structure", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "mobile-webkit", "Fluid hover is only active for fine pointers");
-  await page.goto("/#dropdown-menu");
+  await page.goto("/dropdown-menu");
   await page.getByRole("button", { name: "File actions" }).click();
   const rename = page.getByRole("menuitem", { name: "Rename R" });
   const move = page.getByRole("menuitem", { name: "Move to…" });
@@ -75,7 +76,7 @@ test("dropdown uses one fluid pointer highlight and stops it at structure", asyn
 
 test("dropdown motion is restrained and reduced motion removes travel", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#dropdown-menu");
+  await page.goto("/dropdown-menu");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
   await page.evaluate(() => document.fonts.ready);
   await page.getByRole("button", { name: "File actions" }).click();
@@ -109,7 +110,7 @@ test("dropdown motion is restrained and reduced motion removes travel", async ({
 });
 
 test("menu catalog selection and playground controls use shared menu behavior", async ({ page }) => {
-  await page.goto("/#dropdown-menu");
+  await page.goto("/dropdown-menu");
   const section = page.locator("#dropdown-menu");
   for (const name of ["Actions & states", "Selection", "Playground"]) await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
   await section.getByRole("button", { name: "Document actions", exact: true }).click();
@@ -120,8 +121,8 @@ test("menu catalog selection and playground controls use shared menu behavior", 
   await expect(section.getByRole("button", { name: "Sort: Updated", exact: true })).toBeVisible();
   const trigger = section.getByRole("button", { name: "File actions", exact: true });
   await trigger.scrollIntoViewIfNeeded();
-  await page.getByRole("tab", { name: "Open Dropdown menu controls", exact: true }).click();
-  const controls = page.getByRole("region", { name: "Dropdown menu controls", exact: true });
+  await openPageTools(page);
+  const controls = pageTools(page, "Dropdown menu");
   await controls.getByRole("button", { name: "Placement", exact: true }).click();
   await page.getByRole("menuitemradio", { name: "top", exact: true }).click();
   await controls.getByRole("button", { name: "Alignment", exact: true }).click();
@@ -129,7 +130,7 @@ test("menu catalog selection and playground controls use shared menu behavior", 
   await controls.getByRole("checkbox", { name: "Icons", exact: true }).uncheck();
   await controls.getByRole("checkbox", { name: "Shortcut hints", exact: true }).uncheck();
   await controls.getByRole("checkbox", { name: "Disable Share", exact: true }).check();
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await trigger.click();
   await expect(page.getByRole("menuitem", { name: "Share", exact: true })).toBeDisabled();
   await expect(page.getByRole("menuitem", { name: "Rename", exact: true }).locator("svg")).toHaveCount(0);
@@ -137,7 +138,7 @@ test("menu catalog selection and playground controls use shared menu behavior", 
   await expect(section.getByText("Delete selected", { exact: true })).toBeVisible();
   await section.getByRole("button", { name: "Show playground code", exact: true }).press("Enter");
   await expect(section.getByLabel("Playground code", { exact: true })).toContainText('side="top" align="end"');
-  await page.getByRole("tab", { name: "Open Dropdown menu controls", exact: true }).click();
+  await openPageTools(page);
   await controls.getByRole("button", { name: "Reset controls" }).click();
   await expect(section.getByText("Delete selected", { exact: true })).toHaveCount(0);
   await expect(controls.getByRole("checkbox", { name: "Icons", exact: true })).toBeChecked();

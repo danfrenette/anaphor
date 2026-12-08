@@ -226,6 +226,11 @@
           "path": "packages/design-system/src/fonts/MagdaCleanMono-download-notice.txt",
           "type": "registry:file",
           "target": "@components/fonts/MagdaCleanMono-download-notice.txt"
+        },
+        {
+          "path": "packages/design-system/src/fonts/OpenMono-LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/fonts/OpenMono-LICENSE.txt"
         }
       ],
       "docs": "The Anaphor stylesheet is imported automatically into your configured application CSS entry. For application-owned fonts, replace that entry's anaphor.css import with styles-base.css and supply the font faces in application CSS. After a refresh, remove any reinserted anaphor.css import; never edit the installed stylesheets. Font files and notices remain installed."

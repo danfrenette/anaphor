@@ -19,3 +19,13 @@ The download's accompanying notice is retained as
 not a verified font-specific license. Source: https://www.onlinewebfonts.com.
 
 Only the regular (400) face is supplied. All bundled web font assets use WOFF2.
+
+# OpenMono
+
+OpenMono 1.001 by Anomaly, built on Iosevka. Original, unmodified
+`OpenMono-Regular.woff2` from the official OpenMonoAll release archive:
+https://github.com/anomalyco/openmono/releases/latest/download/OpenMonoAll.zip
+
+The SIL Open Font License 1.1 is retained as `OpenMono-LICENSE.txt` and distributed
+with registry installs. OpenMono owns literal source through `--font-code`;
+Magda Clean Mono retains `--font-mono` for data and interface values.

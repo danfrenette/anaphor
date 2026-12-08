@@ -32,7 +32,7 @@ function TableSample({ label, border, compact }: { label: string; border: string
 
 export function DataTableDemo() {
   return <Section id="data-table" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Data table</Text>
+    <Text as="h1" variant="title">Data table</Text>
     <Text as="p" variant="description" className="mt-3">Explore cards, rows, and collection states. Selection stays with the collection.</Text>
     <DataTableExamples catalog={<DataTableFoundation />} treatments={
       <CatalogExample title="Table treatments" description="The same three projects, with only the borders changed." code={`// Native table composition; apply the treatment to th and td.
@@ -52,7 +52,7 @@ const borders = treatment === "Full grid" ? "border-e [border-inline-end-width:v
 </div>`}>
         <div className="grid min-w-0 gap-8">
           {treatments.map(treatment => <div key={treatment.name} className="min-w-0">
-            <h4 className="font-sans text-ui font-medium normal-case text-muted-foreground">{treatment.name}</h4>
+            <h3 className="font-sans text-ui font-medium normal-case text-muted-foreground">{treatment.name}</h3>
             <p className="mt-1 mb-4 text-small text-muted-foreground">{treatment.description}</p>
             <TableSample label={treatment.name} border={treatment.border} compact />
           </div>)}
@@ -65,7 +65,7 @@ const borders = treatment === "Full grid" ? "border-e [border-inline-end-width:v
 </td>`}>
         <div className="grid min-w-0 gap-8">
           {(["Compact", "Editorial"] as const).map(density => <div key={density} className="min-w-0">
-            <h4 className="mb-4 font-sans text-ui font-medium normal-case text-muted-foreground">{density}</h4>
+            <h3 className="mb-4 font-sans text-ui font-medium normal-case text-muted-foreground">{density}</h3>
             <TableSample label={density} border="border-b [border-bottom-width:var(--anaphor-border-hairline)] border-border" compact={density === "Compact"} />
           </div>)}
         </div>

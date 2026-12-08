@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("button reference exposes comparisons and keyboard-accessible code at narrow widths", async ({ page }) => {
-  await page.goto("/#button");
+  await page.goto("/button");
   const section = page.locator("#button");
   for (const name of ["Variants & tones", "Sizes", "Icons & Shapes", "States", "Hold to delete", "Playground"]) {
     await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -27,7 +27,7 @@ test("button reference exposes comparisons and keyboard-accessible code at narro
 
 
 test("code controls share equal vertical insets and icon buttons keep touch targets", async ({ page, isMobile }) => {
-  await page.goto("/#button");
+  await page.goto("/button");
   const example = page.locator("#button").getByRole("region", { name: "Icons & Shapes", exact: true });
   const trigger = example.getByRole("button", { name: "Show icons & shapes code", exact: true });
   const copy = example.getByRole("button", { name: "Copy icons & shapes code", exact: true });

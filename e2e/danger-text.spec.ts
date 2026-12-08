@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("danger text meets AA on page and card backgrounds in both themes", async ({ page }) => {
-  await page.goto("/#input");
+  await page.goto("/input");
   for (const dark of [false, true]) {
     for (const background of ["--anaphor-background", "--anaphor-foreground"]) {
       await page.evaluate(({ dark, background }) => {

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { seekAnimations } from "./animation";
 
 test("hold to delete cancels on early release and completes after the reveal", async ({ page }) => {
-  await page.goto("/#button");
+  await page.goto("/button");
   const button = page.getByRole("button", { name: "Hold to delete", exact: true });
   const pause = await page.addStyleTag({ content: '[data-slot="hold-button-overlay"] { animation-play-state: paused !important; }' });
   await button.focus();
@@ -23,7 +23,7 @@ test("hold to delete cancels on early release and completes after the reveal", a
 
 test("reduced motion keeps the hold duration without a moving reveal", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#button");
+  await page.goto("/button");
   const button = page.getByRole("button", { name: "Hold to delete", exact: true });
   const pause = await page.addStyleTag({ content: '[data-slot="hold-button-overlay"] { animation-play-state: paused !important; }' });
   await button.focus();

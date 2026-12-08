@@ -1,5 +1,17 @@
 import { expect, test } from "@playwright/test";
 
+test("literal code loads OpenMono while data retains Magda Clean Mono", async ({ page }) => {
+  await page.goto("/typography");
+  const code = page.getByLabel("Literal code specimen", { exact: true }).locator("code");
+  const data = page.getByLabel("Data specimen", { exact: true });
+  await expect(code).toHaveCSS("font-family", /OpenMono/);
+  await expect(data).toHaveCSS("font-family", /Magda Clean Mono/);
+  expect(await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter(face => face.status === "loaded").map(face => face.family.replaceAll('"', ""));
+  })).toEqual(expect.arrayContaining(["OpenMono", "Magda Clean Mono"]));
+});
+
 test("headings load Bell Gothic and article text keeps a single 90% alpha", async ({ page }) => {
   await page.goto("/typography");
   await page.evaluate(() => document.fonts.ready);
@@ -26,7 +38,7 @@ test("headings load Bell Gothic and article text keeps a single 90% alpha", asyn
       expect(child.color).toBe(result.color);
       expect(child.opacity).toBe("1");
     }
-    await expect(prose.locator("code")).toHaveCSS("font-family", /Magda Clean Mono/);
+    await expect(prose.locator("code")).toHaveCSS("font-family", /OpenMono/);
     await expect(prose.locator("ul")).toHaveCSS("list-style-type", "disc");
     await expect(prose.locator("em")).toHaveCSS("font-style", "italic");
   }
@@ -35,7 +47,7 @@ test("headings load Bell Gothic and article text keeps a single 90% alpha", asyn
 });
 
 test("purpose variants own wrapping and reading measure without caller styling", async ({ page }) => {
-  await page.goto("/#button");
+  await page.goto("/button");
   await page.evaluate(() => document.fonts.ready);
   const description = page.locator('#button [data-slot="text"][data-variant="description"]').first();
   await expect(description).toHaveCSS("text-wrap-style", "pretty");
@@ -63,7 +75,7 @@ test("purpose variants own wrapping and reading measure without caller styling",
     }
   }
   await page.evaluate(() => document.documentElement.style.removeProperty("--container-reading"));
-  await page.goto("/#input");
+  await page.goto("/input");
   await expect(page.locator('[data-slot="field-description"]:visible').first()).toHaveCSS("text-wrap-style", "pretty");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -87,7 +99,7 @@ test("semantic overrides retain purpose styling and prose respects exclusions", 
     await expect(heading).toHaveCSS("text-wrap-style", "auto");
     await heading.evaluate(element => element.remove());
   }
-  await page.goto("/");
+  await page.goto("/color");
   const label = page.locator('[data-slot="card-title"][data-variant="label"]').first();
   await expect(label).toHaveCSS("font-family", /Inter/);
   await expect(label).toHaveCSS("font-weight", "500");

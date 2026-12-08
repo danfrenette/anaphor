@@ -6,7 +6,7 @@ import { CommandExample, CommandPalettePlayground, commandPaletteCode } from "./
 
 export function CommandPaletteDemo() {
   return <Section id="command-palette" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Command palette</Text>
+    <Text as="h1" variant="title">Command palette</Text>
     <Text as="p" variant="description" className="mt-3">Find an action, run it, and get back to work.</Text>
     <div className="mt-10 space-y-10">
       <CatalogExample title="Commands & groups" description="Group related actions and keep unavailable commands visible. Selecting an action reports it here." code={`const commands = [

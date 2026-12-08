@@ -69,7 +69,7 @@ const anotherNoteMarkdown = "## A loaded note\n\nLoaded with `setMarkdown`.\n\n<
 
 const tableMarkdown = "| Name | Value |\n| :--- | ---: |\n| Alpha | Beta |";
 
-const markdownOutputClassName = "mt-3 min-h-24 whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-4 font-mono text-small";
+const markdownOutputClassName = "mt-3 min-h-24 whitespace-pre-wrap break-words rounded-md border border-border bg-muted p-4 font-code text-small";
 
 export function MarkdownEditorExample() {
   const imageUrls = useRef<string[]>([]);

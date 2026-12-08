@@ -1,15 +1,21 @@
 # Manual navigation order
 
 Keep Overview first, followed by Foundations, Controls, Content, and Navigation.
-Alphabetize labels within each group. In-page sections follow the same sequence;
-dedicated reference routes retain their links in the corresponding sorted group.
-Manual search consumes the navigation data, so its group order stays aligned.
+Alphabetize labels within each group. Every reference has an individual route;
+Overview retains Purpose and Principles without the continuous catalog. Search
+uses the same navigation data and breadcrumbs identify the route's group/page.
 
-Run `pnpm exec playwright test e2e/manual-index-review.spec.ts e2e/sections.spec.ts --workers=2`.
-Check desktop and mobile index navigation, direct links, breadcrumbs, drawer
-dismissal, alphabetized lists, matching document order, and j/k/gg/Shift-G
-navigation. Typography's in-page summary remains in the Foundations sequence;
-its index destination continues to open the dedicated typography page.
+Run `pnpm exec playwright test e2e/manual-index-review.spec.ts e2e/manual-pages.spec.ts e2e/sections.spec.ts --workers=2`.
+Check desktop/mobile index navigation, direct loads, legacy links, Back/Forward,
+search, breadcrumbs, drawer dismissal, and alphabetized lists. Scroll a long
+reference and confirm its tools continue to identify that page.
+
+The exported ContentSections keyboard contract is exercised at `/sections-fixture`:
+j/k/gg/Shift-G, held-key retargeting, actual scrolling, focus, Tab entry, input and
+modal exclusions, 100ms motion, reduced motion, and configurable section offsets.
+The manual itself selects references by route.
+
+The receipts below describe earlier continuous-catalog revisions.
 
 ## Final catalog consistency pass — 2026-10-18
 

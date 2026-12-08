@@ -176,7 +176,7 @@ test("the left exit keeps text painted after a delayed commit at normal timing",
   test.skip(isMobile, "Desktop workspace exit");
   await page.clock.install();
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#sidebar");
+  await page.goto("/sidebar");
   await page.evaluate(() => document.fonts.ready);
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.clock.runFor(16);

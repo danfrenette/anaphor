@@ -1,7 +1,8 @@
+import { openPageTools, closePageTools, pageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 
 test("standalone controls expose state, hide descendants and return focus", async ({ page }) => {
-  await page.goto("/#collapsible");
+  await page.goto("/collapsible");
   const demo = page.locator("#collapsible");
   const controlled = demo.getByRole("button", { name: "Controlled section", exact: true });
   await expect(demo.getByRole("button", { name: "Reading notes", exact: true })).toHaveAttribute("aria-expanded", "true");
@@ -18,14 +19,15 @@ test("standalone controls expose state, hide descendants and return focus", asyn
   const disabled = demo.getByRole("button", { name: "Unavailable section", exact: true });
   await expect(disabled).toBeDisabled();
   await expect(disabled).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("tab", { name: "Open Collapsible controls", exact: true }).click();
-  await page.getByRole("region", { name: "Collapsible controls", exact: true }).getByRole("button", { name: "Reset controls" }).click();
+  await openPageTools(page);
+  await pageTools(page, "Collapsible").getByRole("button", { name: "Reset controls" }).click();
+  await closePageTools(page);
   await expect(controlled).toHaveAttribute("aria-expanded", "false");
 });
 
 test("rapid disclosure reversals settle without clipping visible content", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#collapsible");
+  await page.goto("/collapsible");
   const trigger = page.locator("#collapsible").getByRole("button", { name: "Controlled section", exact: true });
   await trigger.click();
   await trigger.evaluate(element => { if (element instanceof HTMLElement) element.click(); });
@@ -37,7 +39,7 @@ test("rapid disclosure reversals settle without clipping visible content", async
 });
 
 test("nested reading notes retain independent state and reveal every ancestor on a match", async ({ page }) => {
-  await page.goto("/#collapsible");
+  await page.goto("/collapsible");
   const notes = page.getByRole("group", { name: "Nested reading notes", exact: true });
   const journal = notes.getByRole("button", { name: "Reading journal", exact: true });
   const chapter = notes.getByRole("button", { name: "Chapter notes", exact: true });
@@ -65,12 +67,12 @@ test("nested reading notes retain independent state and reveal every ancestor on
 
 test("native text search reveals collapsed content", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium", "Text fragment navigation is verified in Chromium; both engines cover beforematch.");
-  await page.goto("/#collapsible");
+  await page.goto("/collapsible");
   await page.getByRole("button", { name: "Chapter notes", exact: true }).click();
   await page.getByRole("button", { name: "Reading journal", exact: true }).click();
   const ancestors = page.getByRole("group", { name: "Nested reading notes", exact: true }).locator('[data-slot="collapsible-content"]').filter({ hasText: "The orchard notebook connects field observations to a shared language." });
   for (const panel of await ancestors.all()) await expect(panel).toHaveAttribute("hidden", "until-found");
-  await page.goto("/#:~:text=orchard%20notebook");
+  await page.goto("/collapsible#:~:text=orchard%20notebook");
   await expect(page.getByRole("button", { name: "Reading journal", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("button", { name: "Chapter notes", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("button", { name: "Field observations", exact: true })).toHaveAttribute("aria-expanded", "true");
@@ -78,27 +80,36 @@ test("native text search reveals collapsed content", async ({ page, browserName 
 });
 
 test("catalog controls synchronize disclosure state and reset its presentation", async ({ page }) => {
-  await page.goto("/#collapsible");
+  await page.goto("/collapsible");
   const section = page.locator("#collapsible");
   for (const name of ["States", "Nested sections", "Playground"]) await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
   const preview = section.getByRole("group", { name: "Collapsible playground" });
   const trigger = preview.getByRole("button", { name: "Controlled section", exact: true });
   await trigger.scrollIntoViewIfNeeded();
   const height = await preview.evaluate(el => el.getBoundingClientRect().height);
-  await page.getByRole("tab", { name: "Open Collapsible controls", exact: true }).click();
-  const controls = page.getByRole("region", { name: "Collapsible controls", exact: true });
+  await openPageTools(page);
+  const controls = pageTools(page, "Collapsible");
+  await openPageTools(page);
   await controls.getByRole("checkbox", { name: "Open", exact: true }).check();
+  await closePageTools(page);
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await openPageTools(page);
   await controls.getByRole("checkbox", { name: "Show caret", exact: true }).uncheck();
   await expect(trigger.locator("svg")).toHaveCount(0);
+  await openPageTools(page);
   await controls.getByRole("checkbox", { name: "Disabled", exact: true }).check();
+  await closePageTools(page);
   await expect(trigger).toBeDisabled();
+  await openPageTools(page);
   await controls.getByRole("checkbox", { name: "Open", exact: true }).uncheck();
+  await closePageTools(page);
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await openPageTools(page);
   await controls.getByRole("button", { name: "Reset controls" }).click();
+  await closePageTools(page);
   await expect(trigger).toBeEnabled();
   await expect(trigger.locator("svg")).toHaveCount(1);
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await trigger.click();
   await expect(preview.locator('[data-slot="collapsible-content"]')).toHaveCSS("transition-duration", "0s");

@@ -165,20 +165,27 @@ that API.
 
 ## Contextual demo controls
 
-The package exports a controlled `MorphSurface` for the expanding surface,
-trigger-anchored reveal, and focus return. The demo owns viewport section detection
-and the shared panel. Each playground registers its section ID and title through
-PlaygroundControls, which portals locally owned controls and Reset into that panel.
-Playgrounds stay mounted, so settings live for the page session; Reset applies
-only to the current component. The host has no component-specific types, imports,
-or rendering branches. Shared Select, Check, and Range fields live in
-`playground-fields.tsx`. Focus or an active pointer interaction pins the component until interaction ends. Passive Card remains
-independent of the floating surface.
+The manual selects its context rail from the current route. Each playground
+registers its page ID and title through `PlaygroundControls`, which portals locally
+owned controls and Reset into the rail. Controls and Code remain mounted when
+switching tool views, preserving each playground's settings. Pages without a
+playground disable Controls and show Code. The desktop tools rail starts closed and can open/close from a mirrored sidebar
+button without resetting settings. Its grid track shares the left rail’s resolved
+timing and easing; keyboard and reduced-motion changes settle immediately. On narrow screens,
+page tools use an independent adaptive drawer with focus return to its trigger.
+The host has no component-specific types, imports, or rendering branches. Shared
+Select, Check, and Range fields live in `playground-fields.tsx`. Static examples
+remain server-composed children. The disabled `ContentSections` context satisfies
+`Section` composition without selecting references from the viewport.
+
+The package exports controlled `MorphSurface` for expanding content, persistent
+actions, and focus return. Its independent `/morph-surface` reference demonstrates
+that contract. Reveal surface, Expanding panel, and Unfold surface remain naming
+candidates; the public API retains `MorphSurface`.
 
 MorphSurface observes DOM focus, pointer, and Escape events so inline and portaled
 content share one interaction contract. Its optional `onInteractionChange` reports
-focus within open content or a held pointer on the surface; the host uses that
-signal to pin viewport selection without querying the surface's internal markup.
+focus within open content or a held pointer on the surface.
 Escape already handled by child content is respected. Focus returns to the trigger
 on close, and closed content is inert immediately, including during its fade.
 Static examples remain server-composed children.
@@ -203,10 +210,8 @@ No application component installs its own shortcut listener. Widget-owned Escape
 and arrow behavior remains local to those components.
 
 `ContentSections` owns registered section elements and viewport selection; `Section`
-provides stable anchors and a programmatic focus destination. The manual's sidebar
-reads the same active state through `useContentSections`, while PlaygroundHost retains
-its independent interaction pinning. Static manual examples remain server-composed
-children. Keyboard scrolling uses the existing ease-in-out token and a 100 ms
+provides stable anchors and a programmatic focus destination. The manual sidebar uses route state. A dedicated sections fixture verifies
+viewport selection and keyboard navigation independently of reference routing. Keyboard scrolling uses the existing ease-in-out token and a 100 ms
 section duration, an intentional exception to the general instant-shortcut rule.
 
 `useAnimatedScroll` encapsulates Motion animation controls, scroll observation,

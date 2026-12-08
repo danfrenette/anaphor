@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 test("shared catalog keeps selection across layouts and exposes recovery without fake rows", async ({ page }, testInfo) => {
-  await page.goto("/#data-table");
+  await page.goto("/data-table");
   const catalog = page.getByRole("region", { name: "Shared catalog foundation", exact: true });
   const first = catalog.getByRole("checkbox").nth(1);
   const name = await first.getAttribute("aria-label");
@@ -19,13 +19,17 @@ test("shared catalog keeps selection across layouts and exposes recovery without
   await expect(catalog.getByText("No matching projects", { exact: true })).toBeVisible();
   await catalog.getByRole("searchbox").fill("");
   await catalog.getByRole("tab", { name: "Loading", exact: true }).click();
-  await expect(catalog.getByText("Loading projects…")).toBeVisible();
+  await expect(catalog.getByRole("tabpanel", { name: "Loading", exact: true }).getByText("Loading projects…")).toBeVisible();
   await expect(catalog.getByRole("checkbox")).toHaveCount(0);
   await catalog.getByRole("tab", { name: "Error", exact: true }).click();
-  await expect(catalog.getByRole("alert")).toContainText("Projects couldn’t load.");
-  await catalog.getByRole("button", { name: "Retry projects" }).click();
+  await expect(catalog.getByRole("tabpanel", { name: "Loading", exact: true })).toBeHidden();
+  const error = catalog.getByRole("tabpanel", { name: "Error", exact: true });
+  await expect(error.getByRole("alert")).toContainText("Projects couldn’t load.");
+  await error.getByRole("button", { name: "Retry projects" }).click();
+  await expect(error).toBeHidden();
   await expect(catalog.getByRole("list", { name: "Shared projects" })).toBeVisible();
   await catalog.getByRole("tab", { name: "Empty", exact: true }).click();
+  await expect(catalog.getByRole("tabpanel", { name: "Records", exact: true })).toBeHidden();
   await expect(catalog.getByText("No matching projects", { exact: true })).toBeVisible();
   await catalog.getByRole("button", { name: "Show all projects" }).click();
   await page.getByRole("tab", { name: "Treatments", exact: true }).click();
@@ -47,7 +51,7 @@ test("shared catalog keeps selection across layouts and exposes recovery without
 });
 
 test("catalog cards align by row and reflow with enlarged and translated content", async ({ page }) => {
-  await page.goto("/#data-table");
+  await page.goto("/data-table");
   const catalog = page.getByRole("region", { name: "Shared catalog foundation", exact: true });
   const cards = catalog.locator('[data-slot="card"]');
   await expect(cards).toHaveCount(4);

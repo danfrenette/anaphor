@@ -5,7 +5,7 @@ inset content card. The top strip can hold custom tabs and controls; navigation,
 context, and bottom utilities can be included independently. Every omitted
 region collapses without an empty track, border, offset, landmark, or focus stop.
 
-**Entry points:** `/#workspace-shell` in the Reference manual;
+**Entry points:** `/workspace-shell` in the Reference manual;
 `WorkspaceShell`, `WorkspaceTopBar`, `WorkspaceCard`, `WorkspaceCardHeader`,
 `WorkspaceCardBody`, `SidebarProvider layout="workspace"`, and
 `BottomBar appearance="integrated"` from `@anaphor/system`.
@@ -15,12 +15,12 @@ region collapses without an empty track, border, offset, landmark, or focus stop
 No account or seeded data is needed.
 
 **Drive:** Run `pnpm exec playwright test e2e/workspace-shell.spec.ts`.
-In a manual pass, visit `/#workspace-shell` directly and confirm the top strip
-stays visible while the card body lands on that section. Open Workspace shell Controls and toggle Top, Navigation, Context,
+In a manual pass, visit `/workspace-shell` directly and confirm the top strip
+stays visible while the route opens at the top of its card. Open Workspace shell page tools and toggle Top, Navigation, Context,
 and Bottom through all combinations. Confirm Tabs is disabled when Top is omitted,
 and Reset restores all regions and the Overview tab. Toggle Tabs separately and switch between
 the two custom views. Inspect full, no-bottom, no-top, one-side, and no-side
-compositions in light and dark themes. Scroll the long manual article, then
+compositions in light and dark themes. Scroll the reference examples, then
 toggle the sidebar and open the contextual tools. Repeat a representative pass
 at mobile width, 200% zoom, and RTL direction.
 
@@ -30,10 +30,10 @@ without moving the viewport or fixed shell. Top and bottom rows vanish when omit
 columns vanish when omitted. With the top row present but tabs absent, other
 top controls remain visible. Tabs use normal selection and keyboard behavior.
 At mobile width, the card meets both viewport edges and has no radius or visible shadow.
-At 200% zoom and RTL direction, the two-sided card stays within the viewport.
+At RTL and a halved CSS viewport (200% browser-zoom-equivalent reflow), the preview card stays within its frame and preview/navigation tools remain reachable. This automated recipe does not execute native browser zoom; CSS `zoom` is not used because it leaves media queries at the unzoomed viewport.
 The manual's breadcrumb stays inside the card header. Sidebar placement and
 modal behavior follow [Sidebar placement and motion](sidebar.md). A missing
-bottom bar reserves no clearance; Search, Theme, and morph controls remain
+bottom bar reserves no clearance; Search, Theme, and page tools remain
 reachable when the bar is present.
 
 The catalog presents Anatomy, Compositions, and Playground with inline code.

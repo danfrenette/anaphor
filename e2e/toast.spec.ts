@@ -1,10 +1,11 @@
+import { openPageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 declare global { interface Window { toastExitTarget?: Promise<number>; toastRecovery?: Promise<number | null> } }
 
 test("async feedback updates in place and Undo restores the archived note", async ({ page }) => {
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   const section = page.locator("#toast");
   await section.getByRole("button", { name: "Save note", exact: true }).click();
@@ -26,7 +27,7 @@ test("async feedback updates in place and Undo restores the archived note", asyn
 
 test("stack expands for keyboard access, fits narrow screens and retains accessible theme contrast", async ({ page, isMobile }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   const trigger = page.getByRole("button", { name: "Show stacked updates" });
   await trigger.focus();
@@ -59,9 +60,9 @@ test("stack expands for keyboard access, fits narrow screens and retains accessi
 });
 
 test("all six positions align to the viewport and Reset restores top-right", async ({ page }, testInfo) => {
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
-  await page.getByRole("tab", { name: "Open Toast controls" }).click();
+  await openPageTools(page);
   const viewport = page.locator('[data-slot="toast-viewport"]');
   for (const position of ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"]) {
     await page.getByRole("button", { name: "Position", exact: true }).click();
@@ -92,7 +93,7 @@ test("all six positions align to the viewport and Reset restores top-right", asy
 
 test("normal-motion keyboard expansion and collapse do not animate", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   await page.getByRole("button", { name: "Show stacked updates" }).click();
   const viewport = page.locator('[data-slot="toast-viewport"]');
@@ -107,7 +108,7 @@ test("normal-motion keyboard expansion and collapse do not animate", async ({ pa
 });
 
 test("F6 shows a visible focus indicator on a single notification", async ({ page }) => {
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   await page.getByRole("button", { name: "Archive note", exact: true }).click();
   const notification = page.locator('[data-slot="toast"]');
@@ -126,7 +127,7 @@ test("F6 shows a visible focus indicator on a single notification", async ({ pag
 
 test("keyboard-created loading feedback has no animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   const save = page.getByRole("button", { name: "Save note", exact: true });
   await save.focus();
@@ -137,7 +138,7 @@ test("keyboard-created loading feedback has no animation", async ({ page }) => {
 
 test("reduced motion disables fades, recovery and loading animation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   await page.getByRole("button", { name: "Save note", exact: true }).click();
   const notification = page.locator('[data-slot="toast"]');
@@ -150,7 +151,7 @@ test("reduced motion disables fades, recovery and loading animation", async ({ p
 
 test("keyboard callers outside the viewport create and close feedback immediately", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   const trigger = page.getByRole("button", { name: "Show stacked updates" });
   await trigger.focus();
@@ -168,7 +169,7 @@ test("keyboard callers outside the viewport create and close feedback immediatel
 test("a long swipe exits beyond the release point instead of reversing", async ({ page, isMobile }) => {
   test.skip(isMobile, "Mouse trajectory regression; physical touch remains a manual check.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   await page.getByRole("button", { name: "Archive note", exact: true }).click();
   const notification = page.locator('[data-slot="toast"]');
@@ -215,7 +216,7 @@ test.describe("emulated coarse touch", () => {
   test("short outward flicks dismiss, paused or inward swipes recover, and only the first finger owns the drag", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "Chromium touch protocol coverage.");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/#toast");
+    await page.goto("/toast");
     await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
     await page.getByRole("button", { name: "Archive note", exact: true }).click();
     const notification = page.locator('[data-slot="toast"]');
@@ -289,7 +290,7 @@ test.describe("emulated coarse touch", () => {
 test("cancelled drags recover, can be grabbed again, and settle on keyboard or reduced motion", async ({ page, isMobile }) => {
   test.skip(isMobile, "Mouse capture interruption; coarse recovery is covered by emulated touch.");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#toast");
+  await page.goto("/toast");
   await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
   await page.getByRole("button", { name: "Archive note", exact: true }).click();
   const notification = page.locator('[data-slot="toast"]');
@@ -349,7 +350,7 @@ test.describe("coarse recovery geometry", () => {
   test("recovery retargets when a new notification changes stack geometry", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "Chromium coarse-pointer recovery regression.");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/#toast");
+    await page.goto("/toast");
     await expect(page.getByRole("button", { name: /Switch to .* theme/ })).toBeEnabled();
     await page.getByRole("button", { name: "Archive note", exact: true }).click();
     const notification = page.locator('[data-slot="toast"]').filter({ hasText: "Note archived" });

@@ -33,7 +33,7 @@ configuration, and component styles; `styles-base.css` has no `@font-face`
 declarations or embedded font data. Supply font faces in application CSS or
 through the application's font loader. Preserve the family names `Inter Variable`
 (normal and italic, weights 100–900), `Bell Gothic Black` (900), and
-`Magda Clean Mono` (400) to retain Anaphor's typography, or intentionally configure
+`Magda Clean Mono` (400) for data, and `OpenMono` (400) for source code to retain Anaphor's typography, or intentionally configure
 the font tokens for a different design.
 
 The registry still installs the font stylesheet and license/notices. An unimported

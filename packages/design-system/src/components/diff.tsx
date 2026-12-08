@@ -135,7 +135,7 @@ function readSource(source: DiffSource, notes: readonly DiffNote[] | undefined):
 // that boundary; source code and consumer content are never interpolated into CSS.
 const diffCSS = `
 :host {
-  --diffs-font-family: var(--font-mono);
+  --diffs-font-family: var(--font-code);
   --diffs-font-size: 13px;
   --diffs-line-height: 22px;
   --diffs-light-bg: var(--anaphor-background);
@@ -344,7 +344,7 @@ function Diff({ source, layout, wrap, controls, context, maxHeight, highlightedL
           <CaretRight aria-hidden="true" />
         </CollapsibleTrigger>
         <FileCode aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-        <div className="min-w-0 flex-1 font-mono text-small [overflow-wrap:anywhere]">
+        <div className="min-w-0 flex-1 font-code text-small [overflow-wrap:anywhere]">
           {file?.prevName && <span className="text-muted-foreground">{file.prevName} → </span>}{path}
         </div>
       </div>

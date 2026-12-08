@@ -11,19 +11,19 @@ test("Tabs search navigates by keyboard and updates the manual context", async (
   await input.press("Enter");
 
   await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL(/\/#tabs$/);
+  await expect(page).toHaveURL(/\/tabs$/);
   await expect(page.locator('[data-slot="workspace-card-header"]').first()).toHaveText("Navigation/Tabs");
-  await expect(page.locator("#tabs")).toHaveAttribute("data-active", "");
+  await expect(page.getByRole("heading", { name: "Tabs", level: 1, exact: true })).toBeVisible();
   if (isMobile) await expect(page.locator('[data-slot="sidebar"]')).toBeHidden();
 });
 
 test("a direct Tabs link settles the breadcrumb and active index entry", async ({ page, isMobile }) => {
-  await page.goto("/#tabs");
+  await page.goto("/tabs");
   await expect(page.locator('[data-slot="workspace-card-header"]').first()).toHaveText("Navigation/Tabs");
-  await expect(page.locator("#tabs")).toHaveAttribute("data-active", "");
+  await expect(page.getByRole("heading", { name: "Tabs", level: 1, exact: true })).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
   const link = page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Tabs", exact: true });
-  await expect(link).toHaveAttribute("href", "/#tabs");
+  await expect(link).toHaveAttribute("href", "/tabs");
   await expect(link).toHaveAttribute("aria-current", "page");
 });
 
@@ -35,7 +35,7 @@ test("activating Tabs in the narrow index dismisses the drawer", async ({ page, 
   await link.focus();
   await link.press("Enter");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page).toHaveURL(/\/#tabs$/);
+  await expect(page).toHaveURL(/\/tabs$/);
   await expect(page.locator('[data-slot="workspace-card-header"]').first()).toHaveText("Navigation/Tabs");
 });
 
@@ -66,7 +66,7 @@ test("legacy Principles links retain Overview context", async ({ page, isMobile 
   await expect(index.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
-test("index groups are alphabetized and in-page sections follow their order", async ({ page, isMobile }) => {
+test("index groups are alphabetized and every reference has an individual destination", async ({ page, isMobile }) => {
   await page.goto("/");
   if (isMobile) await page.getByRole("button", { name: "Open sidebar", exact: true }).click();
   const index = page.getByRole("navigation", { name: "Manual index" });
@@ -75,11 +75,9 @@ test("index groups are alphabetized and in-page sections follow their order", as
     expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
   }
   const links = await index.getByRole("link").evaluateAll(elements => elements.map(el => el.getAttribute("href")!));
-  const expected = links.flatMap(href => href.startsWith("/#") ? [href.slice(2)] : href === "/typography" ? ["typography"] : []);
-  const actual = await page.locator("article section[id], article header[id]").evaluateAll(elements => elements.map(el => el.id));
-  // Principles is retained as an Overview subsection for incoming links.
-  expect(actual.filter(id => id !== "principles")).toEqual(expected);
+  expect(links.filter(href => href.startsWith("/#"))).toEqual(["/#purpose"]);
+  expect(await page.locator("article section[id], article header[id]").evaluateAll(elements => elements.map(el => el.id))).toEqual(["purpose", "principles"]);
   await index.getByRole("link", { name: "Workspace shell", exact: true }).click();
-  await expect(page.locator("#workspace-shell")).toHaveAttribute("data-active", "");
+  await expect(page).toHaveURL(/\/workspace-shell$/);
   await expect(page.locator('[data-slot="workspace-card-header"]').first()).toHaveText("Navigation/Workspace shell");
 });

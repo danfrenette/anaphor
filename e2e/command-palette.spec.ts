@@ -1,3 +1,4 @@
+import { openPageTools, closePageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { seekAnimations } from "./animation";
@@ -24,7 +25,7 @@ test("sidebar search opens, filters, and navigates on desktop and mobile", async
 
 test("Command-K opens from an input and Escape restores focus", async ({ page, isMobile }) => {
   test.skip(isMobile, "Hardware keyboard shortcut is covered on desktop");
-  await page.goto("/#input");
+  await page.goto("/input");
   await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
   const field = page.getByRole("textbox", { name: "Email address", exact: true });
   await field.focus();
@@ -81,15 +82,15 @@ test("palette controls opt into motion and reset to instant highlights", async (
       return animation;
     };
   });
-  await page.goto("/#command-palette");
-  await page.getByRole("tab", { name: "Open Command palette controls", exact: true }).click();
+  await page.goto("/command-palette");
+  await openPageTools(page);
   const animate = page.getByRole("checkbox", { name: "Animate highlight", exact: true });
   const shortcuts = page.getByRole("checkbox", { name: "Show shortcuts", exact: true });
   await expect(animate).not.toBeChecked();
   await expect(shortcuts).toBeChecked();
   await animate.check();
   const trigger = page.getByRole("button", { name: "Open example palette" });
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Document commands" });
   await expect(dialog.getByRole("option", { name: /^Rename document/ }).locator('[data-slot="kbd-group"]')).toHaveText("GR");
@@ -111,17 +112,14 @@ test("palette controls opt into motion and reset to instant highlights", async (
   }
   await dialog.getByRole("option", { name: /^Add to favorites/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "Selected: Add to favorites" })).toBeVisible();
-  // The nonmodal controls dismiss when the example is opened.
-  await page.locator("#command-palette").evaluate(element => element.scrollIntoView({ block: "start" }));
-  const controls = page.getByRole("tab", { name: "Open Command palette controls", exact: true });
-  if (await controls.getAttribute("aria-expanded") === "false") await controls.click();
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls", exact: true }).click();
   await expect(animate).not.toBeChecked();
   await expect(shortcuts).toBeChecked();
 });
 
 test("catalog groups and empty results preserve palette geometry", async ({ page }) => {
-  await page.goto("/#command-palette");
+  await page.goto("/command-palette");
   await page.getByRole("button", { name: "Browse commands", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Commands & groups", exact: true });
   const input = dialog.getByRole("combobox");
@@ -141,7 +139,7 @@ test("catalog groups and empty results preserve palette geometry", async ({ page
 });
 
 test("palette arrow navigation keeps focus in search and Tab reaches close", async ({ page }) => {
-  await page.goto("/#command-palette");
+  await page.goto("/command-palette");
   const trigger = page.getByRole("button", { name: "Browse commands", exact: true });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Commands & groups", exact: true });

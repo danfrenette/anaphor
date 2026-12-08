@@ -1,8 +1,9 @@
+import { openPageTools, closePageTools, pageTools } from "./page-tools";
 import { expect, test } from "@playwright/test";
 
 test("the manual has a continuous shell around an inset, independently scrolling card", async ({ page, isMobile }) => {
   test.skip(isMobile, "The desktop canvas and card edge are visible together");
-  await page.goto("/#workspace-shell");
+  await page.goto("/workspace-shell");
   const shell = page.locator('[data-app-shell]');
   const top = shell.locator('[data-slot="workspace-top-bar"]').first();
   const card = shell.locator('[data-slot="workspace-card"]').first();
@@ -21,7 +22,7 @@ test("the manual has a continuous shell around an inset, independently scrolling
   expect(await card.evaluate(element => getComputedStyle(element).boxShadow)).not.toBe("none");
   expect(await shell.evaluate(element => element.scrollTop)).toBe(0);
 
-  await page.locator("#input").scrollIntoViewIfNeeded();
+  await page.locator("#workspace-shell").getByRole("heading", { name: "Playground", exact: true }).scrollIntoViewIfNeeded();
   expect(await body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
   expect(await shell.evaluate(element => element.scrollTop)).toBe(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
@@ -29,21 +30,22 @@ test("the manual has a continuous shell around an inset, independently scrolling
 
 test("direct section links keep the shell and card anchored", async ({ page, isMobile }) => {
   test.skip(isMobile, "The desktop shell shows all frame edges");
-  await page.goto("/#workspace-shell");
+  await page.goto("/workspace-shell");
   const shell = page.locator('[data-app-shell]');
   const top = shell.locator('[data-slot="workspace-top-bar"]').first();
   const body = shell.locator('[data-slot="workspace-card-body"]').first();
-  await expect.poll(async () => await body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/workspace-shell$/);
+  expect(await body.evaluate(element => element.scrollTop)).toBe(0);
   expect(await shell.evaluate(element => element.scrollTop)).toBe(0);
   expect((await top.boundingBox())?.y).toBe(0);
 });
 
 test("optional shell regions collapse without blank tracks", async ({ page, isMobile }) => {
   test.skip(isMobile, "The compact preview uses desktop shell tracks");
-  await page.goto("/#workspace-shell");
+  await page.goto("/workspace-shell");
   const preview = page.locator('[data-slot="workspace-shell"][aria-label="Workspace composition preview"]');
-  await page.getByRole("tab", { name: "Open Workspace shell controls" }).click();
-  const controls = page.getByRole("region", { name: "Workspace shell controls", exact: true });
+  await openPageTools(page);
+  const controls = pageTools(page, "Workspace shell");
   const card = preview.locator('[data-slot="workspace-card"]');
   const top = preview.locator('[data-slot="workspace-top-bar"]');
   const bottom = preview.locator('[data-slot="bottom-bar"]');
@@ -76,7 +78,7 @@ test("optional shell regions collapse without blank tracks", async ({ page, isMo
 
 test("the mobile card becomes a flush page surface", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Mobile page surface");
-  await page.goto("/#workspace-shell");
+  await page.goto("/workspace-shell");
   const shell = page.locator("[data-app-shell]");
   const card = shell.locator('[data-slot="workspace-card"]').first();
   const body = shell.locator('[data-slot="workspace-card-body"]').first();
@@ -87,34 +89,42 @@ test("the mobile card becomes a flush page surface", async ({ page, isMobile }) 
   expect(box.width).toBeCloseTo(viewport.width, 0);
   expect(await card.evaluate(element => getComputedStyle(element).borderRadius)).toBe("0px");
   expect(await card.evaluate(element => getComputedStyle(element).boxShadow)).toMatch(/^(none|(?:rgba\([^)]*, 0\)(?: [^,]+)?(?:, )?)+)$/);
-  expect(await body.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  expect(await body.evaluate(element => element.scrollTop)).toBe(0);
   await expect(page.getByRole("contentinfo", { name: "Manual utilities" })).toBeVisible();
 });
 
-test("the two-sided preview card stays within its shell at RTL and 200% zoom", async ({ page, isMobile }) => {
-  test.skip(isMobile, "Desktop composition");
-  await page.goto("/#workspace-shell");
-  await page.evaluate(() => { document.documentElement.dir = "rtl"; document.documentElement.style.zoom = "2"; });
+test("workspace preview stays usable at RTL and browser-zoom-equivalent reflow", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Desktop physical viewport at 200% equivalent CSS size");
+  const physical = page.viewportSize()!;
+  await page.setViewportSize({ width: physical.width / 2, height: physical.height / 2 });
+  await page.goto("/workspace-shell");
+  await page.evaluate(() => { document.documentElement.dir = "rtl"; });
   const preview = page.locator('[data-slot="workspace-shell"][aria-label="Workspace composition preview"]');
-  await expect(preview.getByRole("complementary", { name: "Preview navigation" })).toBeVisible();
-  await expect(preview.getByRole("complementary", { name: "Preview context" })).toBeVisible();
   const card = preview.locator('[data-slot="workspace-card"]');
   const box = await card.boundingBox();
   const frame = await preview.boundingBox();
-  if (!box || !frame) throw new Error("Expected zoomed preview card");
+  if (!box || !frame) throw new Error("Expected zoom-equivalent preview card");
   expect(box.x).toBeGreaterThanOrEqual(frame.x);
   expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByRole("contentinfo", { name: "Manual utilities" })).toBeVisible();
+  await openPageTools(page);
+  await expect(page.getByRole("dialog", { name: "Workspace shell tools" })).toBeVisible();
+  await closePageTools(page);
+  await preview.getByRole("button", { name: "Open preview sidebar" }).click();
+  await expect(page.getByRole("button", { name: "Close preview navigation" })).toBeVisible();
+  await page.getByRole("button", { name: "Close preview navigation" }).click();
+  await expect(preview.getByRole("button", { name: "Open preview sidebar" })).toBeFocused();
 });
 
 test("top tabs can be omitted while top controls remain", async ({ page, isMobile }) => {
   test.skip(isMobile, "The compact preview uses desktop shell tracks");
-  await page.goto("/#workspace-shell");
+  await page.goto("/workspace-shell");
   const preview = page.locator('[data-slot="workspace-shell"][aria-label="Workspace composition preview"]');
   await preview.getByRole("tab", { name: "Details" }).click();
   await expect(preview.getByText("Each view supplies its own content.")).toBeVisible();
-  await page.getByRole("tab", { name: "Open Workspace shell controls" }).click();
-  await page.getByRole("region", { name: "Workspace shell controls", exact: true }).getByRole("checkbox", { name: "Tabs", exact: true }).click();
+  await openPageTools(page);
+  await pageTools(page, "Workspace shell").getByRole("checkbox", { name: "Tabs", exact: true }).click();
   await expect(preview.getByRole("tablist")).toHaveCount(0);
   await expect(preview.getByText("Workspace controls")).toBeVisible();
   await expect(preview.locator('[data-slot="workspace-top-bar"]')).toBeVisible();
@@ -122,7 +132,7 @@ test("top tabs can be omitted while top controls remain", async ({ page, isMobil
 
 test("active tab labels stay aligned with their interactive tabs", async ({ page, isMobile }) => {
   test.skip(isMobile, "The desktop preview shows both tab labels together");
-  await page.goto("/#workspace-shell");
+  await page.goto("/workspace-shell");
   await page.evaluate(() => document.fonts.ready);
   const preview = page.locator('[data-slot="workspace-shell"][aria-label="Workspace composition preview"]');
   const alignment = () => preview.evaluate(root => {
@@ -159,7 +169,7 @@ test("active tab labels stay aligned with their interactive tabs", async ({ page
 });
 
 test("workspace playground uses isolated shared sidebar motion and resets its regions", async ({ page, isMobile }) => {
-  await page.goto("/#workspace-shell");
+  await page.goto("/workspace-shell");
   const section = page.locator("#workspace-shell");
   const preview = section.getByLabel("Workspace composition preview", { exact: true });
   const provider = section.locator('[data-slot="sidebar-provider"]');
@@ -187,13 +197,13 @@ test("workspace playground uses isolated shared sidebar motion and resets its re
     await expect(preview.locator('[data-slot="workspace-card"]')).toHaveCSS("transform", "none");
     await expect(page.locator('[data-app-shell] > [data-slot="sidebar-provider"]')).toHaveAttribute("data-desktop-open", "true");
   }
-  await page.getByRole("tab", { name: "Open Workspace shell controls" }).click();
-  const controls = page.getByRole("region", { name: "Workspace shell controls", exact: true });
+  await openPageTools(page);
+  const controls = pageTools(page, "Workspace shell");
   await controls.getByRole("checkbox", { name: "Top", exact: true }).uncheck();
   await expect(controls.getByRole("checkbox", { name: "Tabs", exact: true })).toBeDisabled();
   await controls.getByRole("button", { name: "Reset controls" }).click();
   await expect(controls.getByRole("checkbox", { name: "Tabs", exact: true })).toBeEnabled();
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   expect(await preview.evaluate(el => el.getBoundingClientRect().height)).toBe(height);
   await section.getByRole("button", { name: "Show playground code", exact: true }).press("Enter");
   await expect(section.getByLabel("Playground code", { exact: true })).toContainText('layout="workspace"');

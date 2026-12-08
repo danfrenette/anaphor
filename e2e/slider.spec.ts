@@ -1,20 +1,24 @@
+import { openPageTools, closePageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { selectControl } from "./playground-select";
 
 test("Slider section uses DialKit with configurable steps, numeric editing and reset", async ({ page }) => {
-  await page.goto("/#slider");
+  await page.goto("/slider");
   const amount = page.getByRole("slider", { name: "Amount", exact: true });
   await expect(amount).toBeVisible();
-  await page.getByRole("tab", { name: "Open Slider controls" }).click();
+  await openPageTools(page);
   await selectControl(page, "Step", "20");
+  await closePageTools(page);
   await expect(amount).toHaveAttribute("aria-valuenow", "60");
   await amount.focus();
   await amount.press("ArrowRight");
   await expect(amount).toHaveAttribute("aria-valuenow", "80");
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls" }).click();
+  await closePageTools(page);
   await expect(amount).toHaveAttribute("aria-valuenow", "50");
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await amount.focus();
   await amount.press("Enter");
   await page.getByRole("textbox", { name: "Amount value" }).fill("73");
@@ -25,7 +29,7 @@ test("Slider section uses DialKit with configurable steps, numeric editing and r
 });
 
 test("magnetic mode holds detents until the release threshold", async ({ page }) => {
-  await page.goto("/#slider");
+  await page.goto("/slider");
   const amount = page.getByRole("slider", { name: "Amount", exact: true });
   const dragTo = async (points: number[], expected: number[]) => {
     await amount.scrollIntoViewIfNeeded();
@@ -44,34 +48,36 @@ test("magnetic mode holds detents until the release threshold", async ({ page })
     await page.mouse.up();
   };
   await dragTo([0.555, 0.565, 0.545, 0.535], [50, 60, 60, 50]);
-  await page.getByRole("tab", { name: "Open Slider controls" }).click();
+  await openPageTools(page);
   const threshold = page.getByRole("slider", { name: "Release threshold" });
   await threshold.focus();
   await threshold.press("End");
   await expect(threshold).toHaveAttribute("aria-valuenow", "80");
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await dragTo([0.575, 0.585, 0.525, 0.515], [50, 60, 60, 50]);
-  await page.getByRole("tab", { name: "Open Slider controls" }).click();
+  await openPageTools(page);
   await selectControl(page, "Snapping", "standard");
   await expect(threshold).toHaveCount(0);
-  await page.getByRole("button", { name: "Close controls" }).click();
+  await closePageTools(page);
   await dragTo([0.555], [60]);
 });
 
 for (const theme of ["light", "dark"] as const) {
-  test(`magnetic mode preserves the standard DialKit appearance in ${theme} theme`, async ({ page }) => {
+  test(`magnetic mode preserves the standard DialKit appearance in ${theme} theme`, async ({ page, isMobile }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-    await page.goto("/#slider");
+    await page.goto("/slider");
     await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
     await page.evaluate(() => document.fonts.ready);
     const amount = page.getByRole("slider", { name: "Amount", exact: true });
     await expect(amount).toHaveAttribute("aria-valuenow", "50");
+    // Keep both captures at the same geometry; mobile tools cover the slider.
+    if (!isMobile) await openPageTools(page);
     await page.mouse.move(0, 0);
     const magnetic = await amount.screenshot({ animations: "disabled" });
 
-    await page.getByRole("tab", { name: "Open Slider controls" }).click();
+    await openPageTools(page);
     await selectControl(page, "Snapping", "standard");
-    await page.getByRole("button", { name: "Close controls" }).click();
+    if (isMobile) await closePageTools(page);
     await page.mouse.move(0, 0);
     await expect(amount).toHaveAttribute("aria-valuenow", "50");
     const standard = await amount.screenshot({ animations: "disabled" });

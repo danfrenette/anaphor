@@ -56,7 +56,7 @@ export function MediaViewerDemo() {
   const [initialPanel, setInitialPanel] = useState<"annotations" | "evidence" | "closed">("annotations");
   const opener = useRef<HTMLElement | null>(null);
   return <Section id="media-viewer" className="border-t border-border py-12">
-    <Text as="h2" variant="title">Media viewer</Text>
+    <Text as="h1" variant="title">Media viewer</Text>
     <Text as="p" variant="description" className="mt-3">Inspect images and recordings in a shared dialog. Keep the same content within reach through a compact console and one supporting panel.</Text>
     <div className="mt-10 space-y-10">{examples.map(example => <CatalogExample key={example.title} title={example.title} description={example.description}
       code={'<MediaViewer open={open} onOpenChange={setOpen}\n  items={items} activeItemId={activeId}\n  onActiveItemChange={setActiveId} initialPanel="annotations" />'}>

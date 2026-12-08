@@ -3,6 +3,11 @@
 import { CardCopyButton } from "@anaphor/system";
 
 const examples: Record<string, { title: string; item: string; code: string }> = {
+  "morph-surface": { title: "Morph surface", item: "morph-surface", code: `import { MorphSurface } from "@/components/ui/morph-surface";
+
+<MorphSurface open={open} onOpenChange={setOpen} title="Preferences">
+  <label><input type="checkbox" />Show description</label>
+</MorphSurface>` },
   toast: { title: "Toast", item: "toast", code: `import { Toaster, toast } from "@/components/ui/toast";
 
 <Toaster toastManager={toast} position="bottom-right" timeout={5000} limit={3} />
@@ -195,7 +200,7 @@ function CodeBlock({ title, code }: { title: string; code: string }) {
     <figcaption className="flex min-h-11 items-center justify-between gap-3 border-b border-border px-3 text-label text-muted-foreground">
       {title}<CardCopyButton value={code} aria-label={`Copy ${title}`} className="size-11" />
     </figcaption>
-    <pre tabIndex={0} aria-label={title} className="max-h-[30dvh] overflow-auto overscroll-x-contain p-3 font-mono text-small leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"><code>{code}</code></pre>
+    <pre tabIndex={0} aria-label={title} className="max-h-[30dvh] overflow-auto overscroll-x-contain p-3 font-code text-small leading-relaxed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"><code className="font-code">{code}</code></pre>
   </figure>;
 }
 

@@ -1,9 +1,11 @@
+import { closePageTools, openPageTools } from "./page-tools";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { selectControl } from "./playground-select";
 
 test("popover supports fields, nested menus, and focus restoration", async ({ page }) => {
-  await page.goto("/#popover");
+  await page.goto("/popover");
+  await expect(page.locator("[data-app-shell]")).toHaveAttribute("data-hydrated", "true");
   const trigger = page.getByRole("button", { name: "Workspace settings", exact: true });
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -15,7 +17,9 @@ test("popover supports fields, nested menus, and focus restoration", async ({ pa
   await selectControl(page, "Density", "Compact");
   await expect(popup).toBeVisible();
   await page.getByRole("checkbox", { name: "Show details" }).uncheck();
-  await page.getByRole("button", { name: "Density", exact: true }).click();
+  const density = page.getByRole("button", { name: "Density", exact: true });
+  await density.focus();
+  await density.press("ArrowDown");
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toBeHidden();
@@ -33,7 +37,7 @@ test("popover supports fields, nested menus, and focus restoration", async ({ pa
 
 test("popover uses restrained pointer motion and respects reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#popover");
+  await page.goto("/popover");
   const trigger = page.getByRole("button", { name: "Workspace settings", exact: true });
   await trigger.click();
   const popup = page.locator('[data-slot="popover-popup"]');
@@ -53,7 +57,7 @@ test("popover uses restrained pointer motion and respects reduced motion", async
 
 test("popover stays within narrow viewports and scrolls tall content", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
-  await page.goto("/#popover");
+  await page.goto("/popover");
   await page.getByRole("button", { name: "Workspace settings", exact: true }).click();
   const popup = page.locator('[data-slot="popover-popup"]');
   await expect(popup).toBeVisible();
@@ -70,7 +74,7 @@ test("popover stays within narrow viewports and scrolls tall content", async ({ 
 
 test("pointer closing is faster than opening", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#popover");
+  await page.goto("/popover");
   await page.getByRole("button", { name: "Workspace settings", exact: true }).click();
   const popup = page.locator('[data-slot="popover-popup"]');
   await expect(popup).toHaveCSS("opacity", "1");
@@ -96,7 +100,7 @@ test("pointer closing is faster than opening", async ({ page }) => {
 for (const key of ["Enter", "Space", "Escape"]) {
   test(`keyboard ${key} uses the same exit motion and restores focus`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/#popover");
+    await page.goto("/popover");
     const trigger = page.getByRole("button", { name: "Workspace settings", exact: true });
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -119,26 +123,26 @@ for (const key of ["Enter", "Space", "Escape"]) {
 }
 
 test("popover placement is configurable and resettable", async ({ page }) => {
-  await page.goto("/#popover");
-  await page.getByRole("tab", { name: "Open Popover controls", exact: true }).click();
+  await page.goto("/popover");
+  await openPageTools(page);
   await selectControl(page, "Side", "top");
   await selectControl(page, "Alignment", "start");
   await expect(page.getByRole("button", { name: "Alignment", exact: true })).toHaveAccessibleDescription("start");
-  await page.getByRole("tab", { name: "Open Popover controls", exact: true }).click();
+  await closePageTools(page);
   await page.getByRole("button", { name: "Workspace settings", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Workspace settings" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("tab", { name: "Open Popover controls", exact: true }).click();
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls" }).click();
   await expect(page.getByRole("button", { name: "Alignment", exact: true })).toHaveAccessibleDescription("center");
   await expect(page.getByRole("button", { name: "Side", exact: true })).toHaveAccessibleDescription("bottom");
-  await page.getByRole("tab", { name: "Open Popover controls", exact: true }).click();
+  await closePageTools(page);
   await page.getByRole("button", { name: "Workspace settings", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Workspace settings" })).toBeVisible();
 });
 
 test("catalog examples stay independent and inline code follows placement", async ({ page }) => {
-  await page.goto("/#popover");
+  await page.goto("/popover");
   const section = page.locator("#popover");
   for (const name of ["Anatomy", "Interactive content", "Playground"]) await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
   const about = section.getByRole("button", { name: "About this workspace", exact: true });
@@ -152,14 +156,15 @@ test("catalog examples stay independent and inline code follows placement", asyn
   const preview = section.getByRole("group", { name: "Workspace settings preview", exact: true });
   await expect(preview).toContainText("My workspace");
   await preview.getByRole("button", { name: "Workspace settings", exact: true }).scrollIntoViewIfNeeded();
-  await page.getByRole("tab", { name: "Open Popover controls", exact: true }).click();
+  await openPageTools(page);
   await selectControl(page, "Side", "top");
   await selectControl(page, "Alignment", "end");
-  await page.getByRole("button", { name: "Close controls", exact: true }).click();
+  await closePageTools(page);
   await section.getByRole("button", { name: "Show playground code", exact: true }).press("Enter");
   await expect(section.getByLabel("Playground code", { exact: true })).toContainText('side="top" align="end"');
-  await page.getByRole("tab", { name: "Open Popover controls", exact: true }).click();
+  await openPageTools(page);
   await page.getByRole("button", { name: "Reset controls", exact: true }).click();
+  await closePageTools(page);
   await expect(section.getByRole("group", { name: "Edit preferences preview", exact: true })).toContainText("Reading room");
   expect(await section.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

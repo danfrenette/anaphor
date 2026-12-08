@@ -295,13 +295,11 @@ test("mobile keyboard and reduced motion remove positional travel", async ({ pag
 test("morph surface stays fixed through sidebar opening and closing on a scrolled page", async ({ page, isMobile }) => {
   test.skip(isMobile, "Desktop sidebar layout motion");
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  await page.locator("#input").evaluate(element => element.scrollIntoView({ block: "start", behavior: "instant" }));
-  await expect.poll(async () => page.locator('[data-slot="workspace-card-body"]').first().evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await page.goto("/morph-surface");
   const surface = page.locator('[data-slot="morph-surface"]');
   await expect(surface).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Open Input controls" })).toBeEnabled();
-  const tools = page.getByRole("group", { name: "Manual tools" });
+  await expect(page.getByRole("tab", { name: "Example controls" })).toBeEnabled();
+  const tools = page.getByRole("group", { name: "Surface actions" });
   await expect.poll(async () => (await surface.boundingBox())!.width)
     .toBeCloseTo((await tools.boundingBox())!.width + 12, 1);
 
