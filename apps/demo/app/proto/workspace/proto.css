@@ -1,0 +1,190 @@
+/* Throwaway prototype styles — deleted with /proto/workspace. */
+
+/* Palette sampled from the reference video, converted to OKLCH.
+   Light: warm paper panes (sidebar a touch darker than the page) and a green-black ink.
+   Dark: the same ink becomes the canvas; paper becomes the ink. One hue family (~200°) for both. */
+.pws {
+  --pws-side: oklch(0.923 0.009 84.6);
+  --pws-main: oklch(0.938 0.005 78.3);
+  --pws-rail: oklch(0.932 0.008 78.3);
+  --pws-paper: oklch(0.938 0.005 78.3);
+  --pws-ink: oklch(0.29 0.016 210);
+  --pws-text: oklch(0.34 0.014 210);
+  --pws-muted: oklch(0.47 0.012 210);
+  --pws-rule: oklch(0.86 0.008 84);
+  --pws-hover: oklch(0.892 0.008 84);
+  --pws-well: oklch(0.905 0.008 84);
+  --pws-field: oklch(0.6 0.01 84);
+  --pws-ring: rgb(0 0 0 / 0.1);
+  --pws-accent: oklch(0.328 0.016 216.1);
+  --pws-accent-hover: oklch(0.27 0.016 216.1);
+  --pws-accent-fg: oklch(0.95 0.005 84);
+  --pws-dots: oklch(0.36 0.016 210);
+  color: var(--pws-text);
+  background: var(--pws-main);
+  font-synthesis: none;
+}
+
+.dark .pws {
+  --pws-side: oklch(0.281 0.018 196.2);
+  --pws-main: oklch(0.255 0.015 203.2);
+  --pws-rail: oklch(0.27 0.016 200);
+  --pws-paper: oklch(0.91 0.009 113.2);
+  --pws-ink: oklch(0.94 0.008 113);
+  --pws-text: oklch(0.88 0.008 113);
+  --pws-muted: oklch(0.7 0.012 196);
+  --pws-rule: oklch(0.34 0.016 200);
+  --pws-hover: oklch(0.315 0.017 198);
+  --pws-well: oklch(0.305 0.017 198);
+  --pws-field: oklch(0.56 0.016 200);
+  --pws-ring: rgb(255 255 255 / 0.12);
+  --pws-accent: oklch(0.91 0.009 113.2);
+  --pws-accent-hover: oklch(0.97 0.006 113.2);
+  --pws-accent-fg: oklch(0.255 0.015 203.2);
+  --pws-dots: oklch(0.32 0.016 205);
+}
+
+.pws button, .pws a, .pws input { touch-action: manipulation; }
+
+/* Controls are not content: long-press should press, not select the label. */
+.pws button, .pws [role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The shell owns its scroll containers; the document itself never rubber-bands or pulls to refresh. */
+html:has(.pws) { overscroll-behavior: none; }
+
+/* Hero: paper fades out through a mask, so it composites over either theme's canvas without a band. */
+.pws-hero-fade {
+  mask-image: linear-gradient(to bottom,
+    black 0%, black 62%,
+    rgb(0 0 0 / 0.92) 68%, rgb(0 0 0 / 0.78) 74%, rgb(0 0 0 / 0.58) 80%,
+    rgb(0 0 0 / 0.36) 86%, rgb(0 0 0 / 0.17) 92%, rgb(0 0 0 / 0.05) 97%, transparent 100%);
+}
+
+/* Small-screen sheets (Studio+): slide from their edge; exits are quicker than entrances. */
+.pws-sheet { transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+.pws-sheet[data-ending-style] { transition-duration: 180ms; }
+.pws-sheet[data-side="left"]:is([data-starting-style], [data-ending-style]) { transform: translateX(-100%); }
+.pws-sheet[data-side="right"]:is([data-starting-style], [data-ending-style]) { transform: translateX(100%); }
+/* Desktop rails: the grid tracks animate with Anaphor's sidebar timing; panels are pinned to their inner edge. */
+.pws-shell { transition: grid-template-columns 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+.pws-shell[data-closing] { transition-duration: 220ms; transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+.pws-backdrop { transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+.pws-backdrop:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pws-sheet, .pws-backdrop, .pws-shell { transition: none; }
+}
+
+/* Label direction: dotted leaders between a field name and its value, like a printed label. */
+/* Studio+ light: the ink family (ink, body text, muted, primary button, halftone dots) on the same green hue as the
+   dark chrome, at the reference's lightness and chroma. Paper surfaces keep their warm hue. */
+.pws-plus {
+  --pws-ink: oklch(0.29 0.016 170);
+  --pws-text: oklch(0.34 0.014 170);
+  --pws-muted: oklch(0.47 0.012 170);
+  --pws-accent: oklch(0.328 0.016 170);
+  --pws-accent-hover: oklch(0.27 0.016 170);
+  --pws-dots: oklch(0.36 0.016 170);
+}
+
+/* Studio+ dark: the reference's dark chrome (#1C2728, sampled at 3.0s: L 0.263, C 0.015) with its hue moved from
+   203 (teal) to 170 so it reads as green-grey without the reference's sage backdrop. Lightness and chroma are the
+   reference's; the canvas sits a step deeper so it stays distinct. Lines, wells and muted text follow the same hue. */
+.dark .pws-plus {
+  --pws-side: oklch(0.263 0.015 170);
+  --pws-main: oklch(0.235 0.014 170);
+  --pws-rule: oklch(0.381 0.014 170);
+  --pws-well: oklch(0.302 0.016 170);
+  --pws-hover: oklch(0.31 0.016 170);
+  --pws-muted: oklch(0.7 0.012 170);
+  --pws-field: oklch(0.56 0.016 170);
+  --pws-dots: oklch(0.32 0.016 170);
+  --pws-accent-fg: oklch(0.235 0.014 170);
+}
+
+.pws-leader {
+  flex: 1;
+  min-width: 1rem;
+  margin-inline: 0.5rem;
+  border-bottom: 1px dotted currentColor;
+  opacity: 0.45;
+  transform: translateY(-0.3em);
+}
+
+/* Margin direction: overlay rails. */
+.pws-flyout {
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.pws-flyout[data-side="left"]:not([data-open]) { transform: translateX(-12px); opacity: 0; visibility: hidden; transition-property: transform, opacity, visibility; }
+.pws-flyout[data-side="right"]:not([data-open]) { transform: translateX(12px); opacity: 0; visibility: hidden; transition-property: transform, opacity, visibility; }
+@media (prefers-reduced-motion: reduce) {
+  .pws-flyout { transition: none; }
+}
+
+/* ---- Picker: verbatim from the prototype skill. Not part of the design. ---- */
+.proto-picker {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.proto-picker-highlight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  will-change: transform;
+}
+.proto-picker[data-ready] .proto-picker-highlight {
+  transition:
+    transform 250ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .proto-picker[data-ready] .proto-picker-highlight { transition: none; }
+}
+.proto-picker-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+.proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); }
+.proto-picker-item:active { transform: scale(0.97); }
+.proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+.proto-picker-item[data-active] { color: #fff; }
+.proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker-replay { padding: 0 10px; font-size: 14px; }
+.proto-picker[data-position="top"] { bottom: auto; top: 24px; }
