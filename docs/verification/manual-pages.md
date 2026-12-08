@@ -16,7 +16,7 @@ verification index. No account or seeded data is needed.
 Navigate/search between pages and use Back/Forward. Open long references and scroll:
 page tools keep the route's context. Change settings, switch to Code, copy Usage,
 switch back, and Reset. Verify the tools rail starts closed after a fresh load and uses the mirrored
-sidebar icon. Pointer toggles share the navigation rail’s timing/easing; keyboard
+sidebar icon in the trailing top bar, aligned with the navigation toggle and clear of the title at 320px. Pointer toggles share the navigation rail’s timing/easing; keyboard
 and reduced-motion changes settle immediately. Close/reopen page tools and check retained settings, focus return and reclaimed
 desktop reading space. Check the independent mobile drawer. Verify that Usage
 and Install code glyphs compute to OpenMono.

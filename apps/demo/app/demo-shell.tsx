@@ -122,7 +122,7 @@ function ManualTopBar({ placement }: { placement: SidebarPlacement }) {
   const triggerInRail = desktopOpen && placement !== "right";
   return <WorkspaceTopBar className="relative">
     {triggerInRail && <div className="col-start-1 hidden items-center px-2 md:flex"><SidebarTrigger target="desktop" /></div>}
-    <div className={`col-start-2 flex min-w-0 items-center gap-2 px-2 ${placement === "right" ? "md:pe-11" : ""}`}>
+    <div className="col-start-2 flex min-w-0 items-center gap-2 ps-2 pe-14">
       <SidebarTrigger target="mobile" className="md:hidden" />
       {placement === "left" && !triggerInRail && <SidebarTrigger target="desktop" className="hidden md:grid" />}
       <SidebarInsetContent>
@@ -132,6 +132,7 @@ function ManualTopBar({ placement }: { placement: SidebarPlacement }) {
       </SidebarInsetContent>
     </div>
     {placement === "right" && <div className="absolute inset-y-0 end-2 hidden items-center md:flex"><SidebarTrigger target="desktop" /></div>}
+    <div className="absolute inset-y-0 end-2 flex items-center"><ManualPageToolsTrigger /></div>
   </WorkspaceTopBar>;
 }
 
@@ -173,7 +174,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
               <DemoSidebar onSearch={() => setSearchOpen(true)} />
               <SidebarInset>
                 <WorkspaceCard>
-                  <WorkspaceCardHeader><ManualBreadcrumb /><ManualPageToolsTrigger /></WorkspaceCardHeader>
+                  <WorkspaceCardHeader><ManualBreadcrumb /></WorkspaceCardHeader>
                   <WorkspaceCardBody ref={scrollContainerRef}>
                     <TabsPanel value="manual" className="block">{children}</TabsPanel>
                   </WorkspaceCardBody>

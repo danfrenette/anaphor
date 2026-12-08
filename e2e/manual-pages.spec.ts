@@ -19,7 +19,7 @@ test("Button has a dedicated page with contextual controls and code", async ({ p
   });
   await page.goto("/button");
   await expect(page.getByRole("heading", { name: "Button", exact: true, level: 1 })).toBeVisible();
-  await page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: "Open page tools" }).click();
+  await page.locator('[data-slot="workspace-top-bar"]').getByRole("button", { name: "Open page tools" }).click();
   const tools = page.getByRole(isMobile ? "dialog" : "complementary", { name: "Button tools" });
   await expect(tools).toBeVisible();
   await tools.getByRole("button", { name: "Tone", exact: true }).click();
@@ -170,7 +170,7 @@ test("page tools close and reopen without losing settings or reserving desktop s
     await expect(tools.getByLabel(name, { exact: true }).locator("code")).toHaveCSS("font-family", /OpenMono/);
   }
   if (!isMobile) {
-    await page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: "Close page tools" }).click();
+    await page.locator('[data-slot="workspace-top-bar"]').getByRole("button", { name: "Close page tools" }).click();
     await expect(tools).toBeHidden();
     await page.getByRole("button", { name: "Open page tools", exact: true }).click();
     await expect(tools.getByRole("tab", { name: "Code", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -184,7 +184,7 @@ test("page tools mirror sidebar motion and keep keyboard and reduced motion imme
   await page.goto("/button");
   const shell = page.locator("[data-app-shell]");
   const panel = page.locator("[data-page-tools-desktop]");
-  const trigger = page.locator('[data-slot="workspace-card-header"]').getByRole("button", { name: "Open page tools" });
+  const trigger = page.locator('[data-slot="workspace-top-bar"]').getByRole("button", { name: "Open page tools" });
   await expect(panel).toBeHidden();
   const left = page.getByRole("button", { name: "Collapse sidebar", exact: true });
   expect(await trigger.locator("svg path").evaluateAll(paths => paths.map(path => path.getAttribute("d")))).toEqual(await left.locator("svg path").evaluateAll(paths => paths.map(path => path.getAttribute("d"))));
@@ -231,7 +231,7 @@ test("pointer rail motion reverses from its current geometry", async ({ page }) 
   await page.goto("/button");
   const shell = page.locator("[data-app-shell]");
   const panel = page.locator("[data-page-tools-desktop]");
-  const header = page.locator('[data-slot="workspace-card-header"]');
+  const header = page.locator('[data-slot="workspace-top-bar"]');
   const sample = (progress: number) => shell.evaluate((element, fraction) => {
     const transition = element.getAnimations().find(animation => animation instanceof CSSTransition && animation.transitionProperty === "grid-template-columns");
     if (!transition) throw new Error("Expected a running tools-track transition");
@@ -289,7 +289,7 @@ test("closed navigation releases its track independently of page tools", async (
   await page.goto("/button");
   const shell = page.locator("[data-app-shell]");
   const panel = page.locator("[data-page-tools-desktop]");
-  const header = page.locator('[data-slot="workspace-card-header"]');
+  const header = page.locator('[data-slot="workspace-top-bar"]');
   const tracks = () => shell.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(" ").map(parseFloat));
   await page.getByRole("button", { name: "Collapse sidebar", exact: true }).press("Enter");
   expect((await tracks())[0]).toBe(0);
@@ -306,4 +306,28 @@ test("closed navigation releases its track independently of page tools", async (
   await expect(panel).toBeHidden();
   expect((await tracks())[0]).toBe(0);
   expect((await tracks())[2]).toBe(0);
+});
+
+
+test("page tools toggle mirrors navigation in the top bar", async ({ page, isMobile }) => {
+  await page.goto("/button");
+  const topBar = page.locator('[data-slot="workspace-top-bar"]');
+  const tools = topBar.getByRole("button", { name: "Open page tools", exact: true });
+  const navigation = topBar.getByRole("button", { name: isMobile ? "Open sidebar" : "Collapse sidebar", exact: true });
+  await expect(tools).toBeVisible();
+  await expect(navigation).toBeVisible();
+  const right = (await tools.boundingBox())!;
+  const left = (await navigation.boundingBox())!;
+  const title = (await topBar.getByRole("tab", { name: "Reference manual" }).boundingBox())!;
+  expect(right.y + right.height / 2).toBeCloseTo(left.y + left.height / 2, 0);
+  expect(right.x).toBeGreaterThanOrEqual(title.x + title.width);
+  expect(right.x).toBeGreaterThan(left.x + left.width);
+  expect(right.width).toBeGreaterThanOrEqual(44);
+  expect(right.height).toBeGreaterThanOrEqual(44);
+  await tools.press("Enter");
+  const panel = pageTools(page, "Button");
+  await expect(panel).toBeVisible();
+  await panel.getByRole("button", { name: "Close page tools", exact: true }).press("Enter");
+  await expect(panel).toBeHidden();
+  await expect(tools).toBeFocused();
 });
