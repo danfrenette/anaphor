@@ -16,10 +16,9 @@ import { groups } from "./manual-navigation";
 type PageTools = { title: string; sectionId: string; available: boolean; target: (element: HTMLDivElement | null) => void; triggerTarget: HTMLDivElement | null; setTriggerTarget: (element: HTMLDivElement | null) => void };
 const PageToolsContext = createContext<PageTools | null>(null);
 const toggleClassName = [
-  "grid size-11 shrink-0 place-items-center rounded-md border-0 bg-transparent text-muted-foreground",
+  "grid size-9 pointer-coarse:size-11 shrink-0 place-items-center rounded-md border-0 bg-transparent text-muted-foreground",
   "motion-safe:transition-[color,background-color,transform] duration-150 ease-[var(--anaphor-ease-out)]",
   "hover:bg-muted hover:text-foreground motion-safe:active:scale-[0.96]",
-  "focus-visible:outline-2 focus-visible:outline-ring",
 ].join(" ");
 
 export function PagePlaygroundHost({ children }: { children: ReactNode }) {
@@ -68,11 +67,6 @@ function PageToolsToggle(props: ComponentProps<typeof AdaptiveSurfaceTrigger>) {
     onClick={event => { if (!mobile) { preparePageToolsMotion(event.currentTarget, !desktopOpen, event.detail !== 0); setDesktopOpen(!desktopOpen); } }} />;
 }
 
-function PageToolsClose({ onDesktopClose, ...props }: ComponentProps<"button"> & { onDesktopClose: () => void }) {
-  const { mobile, setDesktopOpen } = useAdaptiveSurface();
-  return mobile ? <AdaptiveSurfaceClose {...props} /> : <button {...props} onClick={event => { preparePageToolsMotion(event.currentTarget, false, event.detail !== 0); setDesktopOpen(false); onDesktopClose(); }} />;
-}
-
 export function ManualPageTools() {
   const tools = useContext(PageToolsContext);
   const close = useRef<HTMLButtonElement>(null);
@@ -96,7 +90,7 @@ export function ManualPageTools() {
       ].join(" ")}>
       <div className="flex min-h-14 shrink-0 items-center justify-between gap-2 px-4">
         <Text as="h2" variant="ui">{title} tools</Text>
-        <PageToolsClose ref={close} onDesktopClose={() => trigger.current?.focus()} aria-label="Close page tools" className={toggleClassName}><SidebarSimple aria-hidden="true" className="size-4 [transform:scaleX(-1)]" /></PageToolsClose>
+        <AdaptiveSurfaceClose ref={close} aria-label="Close page tools" className={toggleClassName}><SidebarSimple aria-hidden="true" className="size-4 [transform:scaleX(-1)]" /></AdaptiveSurfaceClose>
       </div>
       <Tabs value={available ? view : "code"} onValueChange={value => { if (value) setView(value); }} className="flex min-h-0 flex-1 flex-col px-4 pb-4">
         <TabsList aria-label="Component tools" className="shrink-0">

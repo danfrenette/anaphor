@@ -25,7 +25,7 @@ test("Button has a dedicated page with contextual controls and code", async ({ p
   await tools.getByRole("button", { name: "Tone", exact: true }).click();
   await page.getByRole("menuitemradio", { name: "danger", exact: true }).click();
   const example = page.getByRole("group", { name: "Primary button example" });
-  if (isMobile) await tools.getByRole("button", { name: "Close page tools" }).click();
+  if (isMobile) await page.getByRole("button", { name: "Close page tools" }).click();
   await expect(example.getByRole("button", { name: "Delete item", exact: true })).toBeVisible();
   if (isMobile) await page.getByRole("button", { name: "Open page tools" }).click();
   await tools.getByRole("tab", { name: "Code", exact: true }).click();
@@ -38,7 +38,7 @@ test("Button has a dedicated page with contextual controls and code", async ({ p
   await tools.getByRole("button", { name: "Reset controls" }).click();
   await expect(tools.getByRole("button", { name: "Tone", exact: true })).toHaveText("accent");
   if (isMobile) {
-    await tools.getByRole("button", { name: "Close page tools" }).click();
+    await page.getByRole("button", { name: "Close page tools" }).click();
     await expect(page.getByRole("button", { name: "Open page tools" })).toBeFocused();
   } else {
     await page.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
@@ -153,7 +153,7 @@ test("page tools close and reopen without losing settings or reserving desktop s
   await tools.getByRole("button", { name: "Tone", exact: true }).click();
   await page.getByRole("menuitemradio", { name: "danger", exact: true }).click();
   const before = await page.locator('[data-slot="workspace-card"]').boundingBox();
-  await tools.getByRole("button", { name: "Close page tools", exact: true }).click();
+  await page.getByRole("button", { name: "Close page tools", exact: true }).click();
   await expect(tools).toBeHidden();
   const trigger = page.getByRole("button", { name: "Open page tools", exact: true });
   await expect(trigger).toBeFocused();
@@ -195,14 +195,14 @@ test("page tools mirror sidebar motion and keep keyboard and reduced motion imme
   }));
   expect(parseFloat(timing.duration) * 1000).toBe(parseFloat(timing.expected) * (timing.expected.endsWith("ms") ? 1 : 1000));
   await expect(panel).toBeVisible();
-  await panel.getByRole("button", { name: "Close page tools" }).click();
+  await page.getByRole("button", { name: "Close page tools" }).click();
   await expect(panel).toHaveAttribute("inert", "");
   await expect(trigger).toBeFocused();
   await expect(panel).toBeHidden();
   await trigger.press("Enter");
   await expect(panel).toBeVisible();
   await expect(shell).toHaveCSS("transition-duration", "0s");
-  await panel.getByRole("button", { name: "Close page tools" }).press("Enter");
+  await page.getByRole("button", { name: "Close page tools" }).press("Enter");
   await expect(panel).toBeHidden();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await trigger.click();
@@ -322,12 +322,15 @@ test("page tools toggle mirrors navigation in the top bar", async ({ page, isMob
   expect(right.y + right.height / 2).toBeCloseTo(left.y + left.height / 2, 0);
   expect(right.x).toBeGreaterThanOrEqual(title.x + title.width);
   expect(right.x).toBeGreaterThan(left.x + left.width);
-  expect(right.width).toBeGreaterThanOrEqual(44);
-  expect(right.height).toBeGreaterThanOrEqual(44);
+  expect(right.width).toBe(left.width);
+  expect(right.height).toBe(left.height);
+  expect(right.width).toBe(isMobile ? 44 : 36);
+  expect(right.x + right.width).toBeCloseTo((await topBar.boundingBox())!.width - left.x, 0);
   await tools.press("Enter");
   const panel = pageTools(page, "Button");
   await expect(panel).toBeVisible();
-  await panel.getByRole("button", { name: "Close page tools", exact: true }).press("Enter");
+  await expect(page.getByRole("button", { name: "Close page tools", exact: true })).toHaveCount(1);
+  await page.getByRole("button", { name: "Close page tools", exact: true }).press("Enter");
   await expect(panel).toBeHidden();
   await expect(tools).toBeFocused();
 });
@@ -370,4 +373,30 @@ test("right navigation and page tools remain separate after fixture navigation",
   await topBar.getByRole("button", { name: "Close page tools", exact: true }).click();
   await expect(panel).toBeHidden();
   await expect(sidebar).toBeHidden();
+});
+
+
+test("top bar rail toggles share resting and hover treatment in both themes", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Hover treatment requires a fine pointer");
+  const bar = page.locator('[data-slot="workspace-top-bar"]');
+  const left = bar.getByRole("button", { name: "Collapse sidebar", exact: true });
+  const right = bar.getByRole("button", { name: "Open page tools", exact: true });
+  const appearance = (element: Element) => {
+    const style = getComputedStyle(element);
+    return { color: style.color, background: style.backgroundColor, radius: style.borderRadius, padding: style.padding, duration: style.transitionDuration, easing: style.transitionTimingFunction };
+  };
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/button");
+    await expect(left).toBeVisible();
+    await expect(right).toBeVisible();
+    expect(await right.evaluate(appearance)).toEqual(await left.evaluate(appearance));
+    await left.hover();
+    await expect(left).toHaveCSS("color", await page.locator("[data-app-shell]").evaluate(element => getComputedStyle(element).color));
+    const hovered = await left.evaluate(appearance);
+    await right.hover();
+    await expect(right).toHaveCSS("background-color", hovered.background);
+    await expect(right).toHaveCSS("color", hovered.color);
+    expect(await right.evaluate(appearance)).toEqual(hovered);
+  }
 });

@@ -121,10 +121,10 @@ function ManualTopBar({ placement }: { placement: SidebarPlacement }) {
   const { desktopOpen } = useSidebar();
   const triggerInRail = desktopOpen && placement !== "right";
   return <WorkspaceTopBar className="relative">
-    {triggerInRail && <div className="col-start-1 hidden items-center px-2 md:flex"><SidebarTrigger target="desktop" /></div>}
+    {triggerInRail && <div className="col-start-1 hidden items-center px-2 md:flex"><SidebarTrigger target="desktop" className="pointer-coarse:size-11" /></div>}
     <div className={`col-start-2 flex min-w-0 items-center gap-2 ps-2 pe-14 ${placement === "right" ? "md:pe-28" : ""}`}>
-      <SidebarTrigger target="mobile" className="md:hidden" />
-      {placement === "left" && !triggerInRail && <SidebarTrigger target="desktop" className="hidden md:grid" />}
+      <SidebarTrigger target="mobile" className="pointer-coarse:size-11 md:hidden" />
+      {placement === "left" && !triggerInRail && <SidebarTrigger target="desktop" className="hidden pointer-coarse:size-11 md:grid" />}
       <SidebarInsetContent>
         <TabsList aria-label="Workspace views" className="min-w-0 bg-transparent p-0">
           <TabsTab value="manual" className="min-w-0 max-w-64 px-4">Reference manual</TabsTab>
@@ -132,7 +132,7 @@ function ManualTopBar({ placement }: { placement: SidebarPlacement }) {
       </SidebarInsetContent>
     </div>
     <div className="absolute inset-y-0 end-2 flex items-center gap-2">
-      {placement === "right" && <SidebarTrigger target="desktop" className="hidden md:grid" />}
+      {placement === "right" && <SidebarTrigger target="desktop" className="hidden pointer-coarse:size-11 md:grid" />}
       <ManualPageToolsTrigger />
     </div>
   </WorkspaceTopBar>;
