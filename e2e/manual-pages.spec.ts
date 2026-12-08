@@ -331,3 +331,43 @@ test("page tools toggle mirrors navigation in the top bar", async ({ page, isMob
   await expect(panel).toBeHidden();
   await expect(tools).toBeFocused();
 });
+
+test("right navigation and page tools remain separate after fixture navigation", async ({ page, isMobile }) => {
+  test.skip(isMobile, "Concurrent trailing navigation and tools toggles are desktop controls");
+  await page.goto("/sidebar-fixture");
+  await page.getByRole("group", { name: "Sidebar placement" }).getByRole("button", { name: "Right", exact: true }).click();
+  await page.getByRole("navigation", { name: "Manual index" }).getByRole("link", { name: "Button", exact: true }).click();
+  await expect(page).toHaveURL(/\/button$/);
+  await expect(page.locator('[data-slot="sidebar-provider"]')).toHaveAttribute("data-side", "right");
+
+  const topBar = page.locator('[data-slot="workspace-top-bar"]');
+  const navigation = topBar.getByRole("button", { name: "Collapse sidebar", exact: true });
+  const tools = topBar.getByRole("button", { name: "Open page tools", exact: true });
+  const sidebar = page.getByRole("complementary", { name: "Component manual navigation" });
+  const panel = pageTools(page, "Button");
+  const expectSeparatedControls = async () => {
+    const navigationBox = (await topBar.getByRole("button", { name: /^(Collapse|Open) sidebar$/ }).boundingBox())!;
+    const toolsBox = (await topBar.getByRole("button", { name: /^(Close|Open) page tools$/ }).boundingBox())!;
+    const title = (await topBar.getByRole("tab", { name: "Reference manual", exact: true }).boundingBox())!;
+    expect(navigationBox.x).toBeGreaterThanOrEqual(title.x + title.width);
+    expect(toolsBox.x).toBeGreaterThan(navigationBox.x + navigationBox.width);
+    expect(toolsBox.y + toolsBox.height / 2).toBeCloseTo(navigationBox.y + navigationBox.height / 2, 0);
+  };
+  await expectSeparatedControls();
+  await expect(panel).toBeHidden();
+  await navigation.click();
+  await expect(sidebar).toBeHidden();
+  await expect(panel).toBeHidden();
+  await topBar.getByRole("button", { name: "Open sidebar", exact: true }).click();
+  await expect(sidebar).toBeVisible();
+  await tools.click();
+  await expect(panel).toBeVisible();
+  await expect(sidebar).toBeVisible();
+  await expectSeparatedControls();
+  await navigation.click();
+  await expect(sidebar).toBeHidden();
+  await expect(panel).toBeVisible();
+  await topBar.getByRole("button", { name: "Close page tools", exact: true }).click();
+  await expect(panel).toBeHidden();
+  await expect(sidebar).toBeHidden();
+});
