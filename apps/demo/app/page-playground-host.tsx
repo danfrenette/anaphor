@@ -64,7 +64,11 @@ function PageToolsToggle(props: ComponentProps<typeof AdaptiveSurfaceTrigger>) {
   const { mobile, mobileOpen, desktopOpen, setDesktopOpen } = useAdaptiveSurface();
   const open = mobile ? mobileOpen : desktopOpen;
   return <AdaptiveSurfaceTrigger {...props} aria-label={open ? "Close page tools" : "Open page tools"} aria-expanded={open}
-    onClick={event => { if (!mobile) { preparePageToolsMotion(event.currentTarget, !desktopOpen, event.detail !== 0); setDesktopOpen(!desktopOpen); } }} />;
+    onClick={event => { if (!mobile) {
+      preparePageToolsMotion(event.currentTarget, !desktopOpen, event.detail !== 0);
+      if (desktopOpen) event.currentTarget.focus();
+      setDesktopOpen(!desktopOpen);
+    } }} />;
 }
 
 export function ManualPageTools() {

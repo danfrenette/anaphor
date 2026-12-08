@@ -15,7 +15,7 @@ test("Escape restores bar focus and outside presses leave focus with their targe
   await expect(trigger).toBeFocused();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.click();
-  await page.locator('[data-slot="workspace-top-bar"]').first().click({ position: { x: 8, y: 8 } });
+  await page.getByRole("heading", { name: "Morph surface", level: 1, exact: true }).click();
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(page.getByRole("group", { name: "Surface actions" })).toBeVisible();
 });
